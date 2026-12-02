@@ -3,9 +3,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TrapScript</title>
+  <title>The tour: TrapScript</title>
+  <meta name="description" content="Nine short lessons in TrapScript, each with a snippet and what the interpreter printed for it." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="/images/trapscript-logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/tour.css" />
+  <script type="module" src="/src/pages/tour.ts"></script>
 </head>
 <body>
-  <p>TrapScript (tour)</p>
+  <!-- top:tour -->
+  <main id="main" class="tour">
+    <header class="tour-head">
+      <h1 data-lettering="the-tour" class="ty-page">The tour</h1>
+      <p>Nine short lessons, in order. Each one shows a snippet and what the interpreter printed when we ran it.</p>
+    </header>
+    <div class="tour-grid">
+      <nav class="lesson-index" aria-label="Lessons">
+        <ol>
+          <li><a href="#keywords-and-scope">Keywords and scope</a></li>
+          <li><a href="#truthiness">Truthiness</a></li>
+          <li><a href="#no-conversion">No conversion</a></li>
+          <li><a href="#and-or">&amp;&amp; and ||</a></li>
+          <li><a href="#functions-and-closures">Functions and closures</a></li>
+          <li><a href="#the-stash">The stash</a></li>
+          <li><a href="#gas">Gas</a></li>
+          <li><a href="#receipts">Receipts</a></li>
+          <li><a href="#run-it-back">Run it back</a></li>
+        </ol>
+      </nav>
+      <div class="lessons">
+        <section class="lesson" id="keywords-and-scope" aria-labelledby="keywords-and-scope-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">1</span>
+            <h2 id="keywords-and-scope-h" data-lettering="keywords-and-scope" class="ty-lesson">Keywords and scope</h2>
+          </div>
+          <p class="lesson-note"><code>hold</code> makes a variable and <code>spittin</code> prints. The inner <code>hold</code> shadows <code>label</code> until the <code>}</code>, while <code>=</code> changes the outer <code>count</code> because the block never held its own.</p>
+          <!-- lesson:scope -->
+          <p class="lesson-source">From the interpreter's README, under Sample code.</p>
+        </section>
+
+        <section class="lesson" id="truthiness" aria-labelledby="truthiness-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">2</span>
+            <h2 id="truthiness-h" data-lettering="truthiness" class="ty-lesson">Truthiness</h2>
+          </div>
+          <p class="lesson-note">Only <code>cap</code> and <code>nil</code> are falsey. Zero, the empty string, every function and every stash are truthy.</p>
+          <!-- lesson:truthiness -->
+          <p class="lesson-source">From <code>tests/lab5/conditionals/truthiness.trap</code>, without its expect comments.</p>
+        </section>
+
+        <section class="lesson" id="no-conversion" aria-labelledby="no-conversion-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">3</span>
+            <h2 id="no-conversion-h" data-lettering="no-conversion" class="ty-lesson">No conversion</h2>
+          </div>
+          <p class="lesson-note"><code>+</code> joins two numbers or two strings, never one of each. <code>sayit</code> is the only way a number becomes text, so the first line prints and the second stops the program.</p>
+          <!-- lesson:conversion -->
+          <p class="lesson-source">From <code>tests/lab5/errors/runtime/no_quiet_conversion.trap</code>, without its expect comments.</p>
+        </section>
+
+        <section class="lesson" id="and-or" aria-labelledby="and-or-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">4</span>
+            <h2 id="and-or-h" data-lettering="and-or" class="ty-lesson">&amp;&amp; and ||</h2>
+          </div>
+          <p class="lesson-note">They hand back the operand that settled the answer, never a boolean made from it: <code>nil || "right"</code> is <code>right</code>, and <code>0 || "zero is truthy"</code> is <code>0</code>.</p>
+          <!-- lesson:logic -->
+          <p class="lesson-source">From <code>tests/lab5/logical/operands.trap</code>, without its expect comments.</p>
+        </section>
+
+        <section class="lesson" id="functions-and-closures" aria-labelledby="functions-and-closures-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">5</span>
+            <h2 id="functions-and-closures-h" data-lettering="functions-and-closures" class="ty-lesson">Functions and closures</h2>
+          </div>
+          <p class="lesson-note"><code>motion</code> declares a function and <code>typeshi</code> returns. <code>next</code> keeps <code>count</code> alive after <code>make_counter</code> returns, so each call counts on from the last.</p>
+          <!-- lesson:closure -->
+          <p class="lesson-source">From the interpreter's README, under Sample code.</p>
+        </section>
+
+        <section class="lesson" id="the-stash" aria-labelledby="the-stash-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">6</span>
+            <h2 id="the-stash-h" data-lettering="the-stash" class="ty-lesson">The stash</h2>
+          </div>
+          <p class="lesson-note">A stash is an ordered list, shared by reference. Build it with <code>stash()</code> and <code>stack</code>, read it with <code>grab</code>, and walk it with a <code>spin</code> from <code>0</code> up to its <code>size</code>.</p>
+          <!-- lesson:stash -->
+          <p class="lesson-source">From the interpreter's README, under Native functions.</p>
+        </section>
+
+        <section class="lesson" id="gas" aria-labelledby="gas-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">7</span>
+            <h2 id="gas-h" data-lettering="gas" class="ty-lesson">Gas</h2>
+          </div>
+          <p class="lesson-note">Every statement, loop check and call costs a step, from one tank of 20,000,000. <code>gas(100)</code> shrinks the tank. Nothing changes <code>i</code>, so the loop never ends on its own: it stops on line 4, at the step that found the tank empty.</p>
+          <!-- lesson:gas -->
+          <p class="lesson-source">From the interpreter's README, under Gas.</p>
+        </section>
+
+        <section class="lesson" id="receipts" aria-labelledby="receipts-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">8</span>
+            <h2 id="receipts-h" data-lettering="receipts" class="ty-lesson">Receipts</h2>
+          </div>
+          <p class="lesson-note"><code>receipts(5, 40)</code> asks for receipts: under the error comes the operation that failed with its values, then every motion it passed through on the way out.</p>
+          <!-- lesson:receipt -->
+          <p class="lesson-source">From the interpreter's README, under Receipts.</p>
+        </section>
+
+        <section class="lesson" id="run-it-back" aria-labelledby="run-it-back-h">
+          <div class="lesson-head">
+            <span class="lesson-num" aria-hidden="true">9</span>
+            <h2 id="run-it-back-h" data-lettering="run-it-back" class="ty-lesson">Run it back</h2>
+          </div>
+          <p class="lesson-note">A <code>deal</code> happens completely or not at all. This one fails halfway, so the 50 taken from <code>wallet</code> is put back and the <code>nah</code> block runs.</p>
+          <!-- lesson:deal -->
+          <p class="lesson-source">From the interpreter's README, under Run it back.</p>
+        </section>
+
+        <a class="btn-big tour-end" href="/play.html?sample=hustle">
+          <span class="tour-end-small">Seen enough?</span>
+          <span class="tour-end-big">Open the hustle in the playground</span>
+        </a>
+      </div>
+    </div>
+  </main>
+  <!-- foot -->
 </body>
 </html>
