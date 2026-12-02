@@ -7,7 +7,8 @@
     "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
     "type": "node tools/outline-type.mjs",
-    "wasm": "wasm-pack build web-wasm --release --target web --out-dir pkg"
+    "wasm": "wasm-pack build web-wasm --release --target web --out-dir pkg",
+    "parity": "npm run wasm && cargo build --release --manifest-path interpreter/Cargo.toml && node tools/parity.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
