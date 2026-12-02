@@ -1,0 +1,24 @@
+[package]
+name = "trapscript-web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# the interpreter compiled to WebAssembly for the site. built with `npm run wasm`, which runs
+# wasm-pack and leaves the module and its JavaScript glue in pkg/
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+trapscript = { package = "cmsc-124-rust", path = "../interpreter" }
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Oz"]
