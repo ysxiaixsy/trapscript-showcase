@@ -1,6 +1,8 @@
 /* Landing: the wordmark slammed onto a halftone poster, the keyword table, and
    the three niches as flyers pasted on a wall. */
 
+@import "./base.css";
+
 /* ---------- hero ---------- */
 
 .hero {

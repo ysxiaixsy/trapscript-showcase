@@ -3,6 +3,8 @@
    feeds out of the printer as a thermal-paper receipt. The poster chrome (top
    bar, lettering, sticker chips) keeps it the same site. */
 
+@import "./base.css";
+
 .play {
   --counter: #1c2727;
   --counter-hi: #263433;

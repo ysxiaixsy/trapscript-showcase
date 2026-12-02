@@ -1,6 +1,8 @@
 /* Tour: one long scroll with a sticky lesson index. Every lesson is a snippet
    beside the output the interpreter printed for it. */
 
+@import "./base.css";
+
 .tour {
   max-width: 1240px;
   margin: 0 auto;
