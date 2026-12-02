@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
-    "type": "node tools/outline-type.mjs"
+    "type": "node tools/outline-type.mjs",
+    "wasm": "wasm-pack build web-wasm --release --target web --out-dir pkg"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
