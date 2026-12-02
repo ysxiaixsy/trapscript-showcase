@@ -6,6 +6,7 @@ import { h } from "../play/dom";
 import { Printout, type View } from "../play/printout";
 import { textareaEditor, type ProgramEditor } from "../play/program-editor";
 import { SAMPLES, sampleById, type Sample } from "../play/samples";
+import { decodeShare, encodeShare } from "../play/share";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -15,6 +16,7 @@ const fileLabel = $<HTMLSpanElement>("file");
 const input = $<HTMLTextAreaElement>("input");
 const ringKey = $<HTMLButtonElement>("ring");
 const stopKey = $<HTMLButtonElement>("stop");
+const shareKey = $<HTMLButtonElement>("share");
 const status = $<HTMLParagraphElement>("status");
 const tray = $<HTMLDivElement>("tray");
 
@@ -111,7 +113,7 @@ async function showView(view: View): Promise<void> {
   }
 }
 
-// ---------- examples and the address bar ----------
+// ---------- examples, share links and the address bar ----------
 
 const chips = SAMPLES.map((s) => {
   const chip = h("button", { type: "button", class: "chip", "data-id": s.id, "aria-pressed": "false" }, s.title);
@@ -141,15 +143,39 @@ function loadSample(s: Sample, fromChip = false): void {
   if (fromChip) history.replaceState(null, "", `${location.pathname}?sample=${encodeURIComponent(s.id)}`);
 }
 
-function loadFromAddress(): void {
+async function loadFromAddress(): Promise<void> {
+  const shared = await decodeShare(location.hash);
+  if (shared) {
+    sample = null;
+    editor.set(shared.source);
+    input.value = shared.input;
+    fileLabel.textContent = "shared.trap";
+    pressChip(null);
+    printout = null;
+    trayMessage("A shared program. Press Ring it up to run it.");
+    return;
+  }
   const wanted = sampleById(new URLSearchParams(location.search).get("sample"));
   loadSample(wanted ?? SAMPLES[0]);
+}
+
+async function share(): Promise<void> {
+  const hash = await encodeShare({ source: editor.get(), input: input.value });
+  history.replaceState(null, "", location.pathname + hash);
+  const link = location.href;
+  try {
+    await navigator.clipboard.writeText(link);
+    status.textContent = "Link copied. It holds the program and its input.";
+  } catch {
+    status.textContent = "Couldn't reach the clipboard: copy the link from the address bar.";
+  }
 }
 
 // ---------- wiring ----------
 
 ringKey.addEventListener("click", () => void ringUp());
 stopKey.addEventListener("click", stop);
+shareKey.addEventListener("click", () => void share());
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
@@ -157,6 +183,7 @@ input.addEventListener("keydown", (e) => {
   }
 });
 input.addEventListener("input", () => (status.textContent = ""));
+window.addEventListener("hashchange", () => void loadFromAddress());
 
 /** Swaps in CodeMirror once it has loaded; the textarea works until then. */
 async function upgradeEditor(): Promise<void> {
@@ -177,5 +204,4 @@ async function upgradeEditor(): Promise<void> {
   if (hadFocus) editor.focus();
 }
 
-loadFromAddress();
-void upgradeEditor();
+void loadFromAddress().then(upgradeEditor);

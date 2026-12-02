@@ -267,6 +267,18 @@
 .key-stop[hidden] {
   display: none;
 }
+.share {
+  padding: 0.6rem 0.9rem;
+  background: transparent;
+  color: var(--counter-ink);
+  border: 2px solid var(--counter-hi);
+  border-radius: 6px;
+  font: 700 0.95rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.share:hover {
+  border-color: var(--counter-ink);
+}
 .keys-status {
   margin: 0;
   font-size: 0.9rem;
