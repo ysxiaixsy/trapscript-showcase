@@ -82,7 +82,7 @@ jobs:
       - name: Compare the WebAssembly build with the native one
         run: npm run parity
 
-      # the site is served from https://trapscript.dev/
+      # the site is served from https://ysxiaixsy.github.io/trapscript-showcase/
       - name: Build the site
         run: npm run build:pages
 
