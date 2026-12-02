@@ -17,8 +17,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
-import { highlight } from "../src/lang/words";
-import { exitMeaning } from "../src/engine/types";
+import { highlight } from "../src/lang/words.ts";
+import { exitMeaning } from "../src/engine/types.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 

@@ -1,7 +1,7 @@
 // Three static pages, each its own entry.
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
-import { siteHtml } from "./tools/site-html";
+import { siteHtml } from "./tools/site-html.ts";
 
 export default defineConfig({
   plugins: [siteHtml()],
