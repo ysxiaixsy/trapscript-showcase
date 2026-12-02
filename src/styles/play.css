@@ -285,6 +285,12 @@
 .printer {
   margin-top: 2.25rem;
 }
+.play-note {
+  max-width: 62ch;
+  margin: 2rem 0 0;
+  color: var(--counter-dim);
+  font-size: 0.92rem;
+}
 .printer-slot {
   height: 14px;
   background: linear-gradient(#050909, #1a2323);

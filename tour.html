@@ -100,6 +100,7 @@
           <p class="lesson-note">Every statement, loop check and call costs a step, from one tank of 20,000,000. <code>gas(100)</code> shrinks the tank. Nothing changes <code>i</code>, so the loop never ends on its own: it stops on line 4, at the step that found the tank empty.</p>
           <!-- lesson:gas -->
           <p class="lesson-source">From the interpreter's README, under Gas.</p>
+          <p class="lesson-note">Gas limits how long a program runs; the stack limits how deep. In the browser, recursion stops at about 420 calls and nesting at 200 levels, lower than on the command line, because the browser's own stack is small.</p>
         </section>
 
         <section class="lesson" id="receipts" aria-labelledby="receipts-h">
