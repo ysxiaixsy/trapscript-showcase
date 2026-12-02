@@ -36,7 +36,7 @@ function load(): Promise<EnginePackage | string> {
   engine ??= (async () => {
     const importGlue = pickGlue();
     if (!importGlue) {
-      return "The interpreter isn't built yet. Run `npm run wasm`, then reload the page.";
+      return "The interpreter isn't built yet: build it with npm run wasm, then reload the page.";
     }
     try {
       const pkg = await importGlue();
