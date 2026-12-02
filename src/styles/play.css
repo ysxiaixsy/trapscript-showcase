@@ -1,0 +1,649 @@
+/* Playground: a till on a shop counter. The program sits in a dark window, the
+   input on a paper slip beside it, one big key rings it up, and the output
+   feeds out of the printer as a thermal-paper receipt. The poster chrome (top
+   bar, lettering, sticker chips) keeps it the same site. */
+
+.play {
+  --counter: #1c2727;
+  --counter-hi: #263433;
+  --counter-edge: #0f1616;
+  --counter-ink: #d9e0d8;
+  --counter-dim: #93a29d;
+  --paper: #f3f1e7;
+  --paper-shade: #e6e3d6;
+  --ink: #2a2930;
+  --ink-dim: #6c6a70;
+  --ink-red: #b8262c;
+  --stamp-ok: #34479b;
+  --void-paper: #f7e6e2;
+  --key: #e7b54a;
+  --key-edge: #a77a1d;
+  --key-ink: #2a2008;
+  --slab: #111919;
+  --slab-well: #0a1010;
+  --slab-ink: #e8ede6;
+  --strip-shadow: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.5));
+  --tooth: 14px;
+  --chip-shadow: var(--hot);
+
+  display: block;
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2rem) 5rem;
+  background-color: var(--counter);
+  /* laminate speckle */
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1.5px),
+    radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.5px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 5px;
+  color: var(--counter-ink);
+  border-top: 4px solid var(--hot);
+}
+@media (prefers-color-scheme: light) {
+  .play {
+    --counter: #cdd3cc;
+    --counter-hi: #dde2db;
+    --counter-edge: #aab3ab;
+    --counter-ink: #1f2a28;
+    --counter-dim: #4d5c58;
+    --paper: #fffef9;
+    --paper-shade: #efede4;
+    --slab: #1f2a2a;
+    --strip-shadow: drop-shadow(0 8px 12px rgb(30 45 40 / 0.22)) drop-shadow(0 1px 1px rgb(30 45 40 / 0.3));
+    --chip-shadow: var(--fg);
+  }
+}
+.play > * {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+
+/* ---------- head and example chips ---------- */
+
+.play-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 1.8rem;
+  margin-bottom: 1.6rem;
+}
+.ty-play {
+  --ty-h: clamp(3rem, 8vw, 5.6rem);
+  --ty-c: var(--counter-ink);
+}
+.play-head p {
+  max-width: 34ch;
+  margin: 0 0 0.4rem;
+  color: var(--counter-dim);
+  font-size: 1.15rem;
+}
+.noscript {
+  padding: 0.8rem 1rem;
+  background: var(--acid);
+  color: #0d0b0f;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.6rem;
+}
+.chip {
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  color: var(--counter-ink);
+  border: 2px solid var(--counter-hi);
+  font: 700 0.95rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--counter-ink);
+}
+.chip[aria-pressed="true"] {
+  background: var(--acid);
+  color: #0d0b0f;
+  border-color: #0d0b0f;
+  box-shadow: 4px 4px 0 var(--chip-shadow);
+  transform: rotate(-1.5deg);
+}
+
+/* ---------- the register: program window, input slip, keys ---------- */
+
+.register {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas: "slab slip" "keys keys";
+}
+
+.slab {
+  grid-area: slab;
+  /* the program window is dark in either scheme, so it keeps the dark syntax colours */
+  --tk-keyword: #ff5fa6;
+  --tk-literal: #c39bff;
+  --tk-native: #e5ff2e;
+  --tk-string: #ffc66b;
+  --tk-number: #7fe3d8;
+  --tk-comment: #8a9c96;
+  min-width: 0;
+  padding: 0.5rem;
+  background: var(--slab);
+  color: var(--slab-ink);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.6), 0 1px 0 var(--counter-hi);
+}
+.slab-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+  font-size: 0.85rem;
+  color: #9fb0aa;
+}
+.slab-top label {
+  font-weight: 700;
+  color: var(--slab-ink);
+}
+.slab-file {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.editor {
+  height: 26rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--slab-well);
+}
+.editor:focus-within {
+  outline: 3px solid var(--key);
+  outline-offset: 2px;
+}
+.editor .cm-editor {
+  height: 100%;
+}
+.editor-plain {
+  display: block;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  padding: 0.75rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--slab-ink);
+  font-size: 13.5px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.slip {
+  grid-area: slip;
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px;
+  transform: rotate(0.6deg);
+  filter: var(--strip-shadow);
+}
+.slip-label {
+  display: grid;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+.slip-label span {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+}
+.slip-input {
+  flex: 1;
+  min-height: 9rem;
+  width: 100%;
+  resize: vertical;
+  padding: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px dashed var(--ink-dim);
+  border-radius: 2px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.slip-input::placeholder {
+  color: var(--ink-dim);
+  font-style: italic;
+}
+.slip-input:focus-visible {
+  outline-color: var(--ink);
+}
+
+.keys {
+  grid-area: keys;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.5rem;
+}
+.key {
+  display: inline-block;
+  min-width: 14rem;
+  padding: 1rem 2rem 0.9rem;
+  color: var(--key-ink);
+  background: var(--key);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 6px 0 var(--key-edge), 0 10px 16px rgb(0 0 0 / 0.35);
+  font: 800 1.25rem/1 var(--sans);
+  letter-spacing: 0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+.key:hover {
+  filter: brightness(1.05);
+}
+.key:active,
+.key[aria-disabled="true"] {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--key-edge), 0 3px 6px rgb(0 0 0 / 0.35);
+}
+.key[aria-disabled="true"] {
+  cursor: progress;
+}
+.key:focus-visible {
+  outline-color: var(--hot);
+}
+.key-stop {
+  min-width: 0;
+  padding-inline: 1.4rem;
+  color: #fff;
+  background: var(--ink-red);
+  box-shadow: 0 6px 0 #7a1418, 0 10px 16px rgb(0 0 0 / 0.35);
+}
+.key-stop[hidden] {
+  display: none;
+}
+.keys-status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--counter-dim);
+}
+.keys-status:empty {
+  display: none;
+}
+
+/* ---------- the printer and its paper ---------- */
+
+.printer {
+  margin-top: 2.25rem;
+}
+.printer-slot {
+  height: 14px;
+  background: linear-gradient(#050909, #1a2323);
+  border-radius: 7px;
+  box-shadow: inset 0 3px 4px rgb(0 0 0 / 0.8), 0 1px 0 var(--counter-hi);
+}
+.tray {
+  margin-top: -6px;
+}
+.tray-idle {
+  margin: 1.25rem 0 0;
+  color: var(--counter-dim);
+  text-align: center;
+}
+.tray-note {
+  width: min(100%, 34rem);
+  margin: 1.5rem auto 0;
+  padding: 0.8rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-left: 6px solid var(--ink-red);
+  font-weight: 600;
+  filter: var(--strip-shadow);
+}
+.strips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.strip {
+  filter: var(--strip-shadow);
+}
+.strip-out {
+  width: min(100%, 31rem);
+}
+.strip-void {
+  width: min(100%, 27rem);
+  margin-top: 1.5rem;
+  transform: rotate(-1.2deg);
+}
+.paper {
+  position: relative;
+  padding: calc(var(--tooth) + 1rem) clamp(1rem, 5vw, 1.75rem);
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px/1.55 var(--mono);
+}
+.paper-both {
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+}
+.paper-bottom {
+  padding-top: 1.1rem;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+}
+.paper :focus-visible {
+  outline-color: var(--ink);
+}
+.rule {
+  margin: 1.1rem 0;
+  border: 0;
+  border-top: 1px dashed currentColor;
+  opacity: 0.55;
+}
+
+.leader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5ch;
+}
+.leader-l {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+.leader-dots {
+  flex: 1 1 2ch;
+  min-width: 2ch;
+  align-self: end;
+  margin-bottom: 0.4em;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.35;
+}
+.leader-v {
+  flex: 0 1 auto;
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- the output strip ---------- */
+
+.out-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+.out-title {
+  margin: 0.25rem 0 0;
+  font: 700 1em/1.4 var(--mono);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+.tabs button {
+  padding: 0.45rem 0.7rem;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px dashed transparent;
+  border-radius: 3px;
+  font: 600 0.85rem/1 var(--mono);
+  cursor: pointer;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-color: currentColor;
+}
+
+.panel {
+  max-height: 28rem;
+  overflow: auto;
+}
+.printed {
+  overflow-x: auto;
+}
+.out-line {
+  min-height: 1.55em;
+  padding-left: 2ch;
+  text-indent: -2ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.out-err {
+  color: var(--ink-red);
+  font-weight: 600;
+}
+.out-none {
+  margin: 0;
+  color: var(--ink-dim);
+  font-style: italic;
+}
+.dump {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.dump-wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stamp {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  padding: 0.3rem 0.6rem;
+  border: 2.5px solid currentColor;
+  border-radius: 6px;
+  color: var(--stamp-ok);
+  font-family: var(--sans);
+  text-transform: uppercase;
+  line-height: 1.1;
+  transform: rotate(-7deg);
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+}
+.stamp:not([data-exit="0"]) {
+  color: var(--ink-red);
+}
+.stamp-code {
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.stamp-means {
+  max-width: 12ch;
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.gauge-dial {
+  flex: none;
+  width: 7.5rem;
+}
+.gauge-dial svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gauge-arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.gauge-low {
+  fill: none;
+  stroke: var(--ink-red);
+  stroke-width: 6;
+}
+.gauge-ticks line {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.gauge-ef {
+  font: 700 10px var(--sans);
+  fill: var(--ink);
+}
+.gauge-needle {
+  stroke: var(--ink-red);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.gauge-hub {
+  fill: var(--ink);
+}
+.gauge[data-empty] .gauge-dial {
+  opacity: 0.4;
+}
+.gauge-label {
+  margin: 0;
+  font-weight: 700;
+}
+.gauge-read {
+  margin: 0;
+  color: var(--ink-dim);
+}
+.gauge-read strong {
+  color: var(--ink);
+  font-size: 1.1em;
+}
+
+/* ---------- the void receipt ---------- */
+
+.strip-void .paper {
+  background: var(--void-paper);
+}
+.void-head {
+  position: relative;
+}
+.void-mark {
+  position: absolute;
+  right: -0.25rem;
+  top: -0.5rem;
+  margin: 0;
+  padding: 0.1rem 0.4rem;
+  color: var(--ink-red);
+  border: 4px solid currentColor;
+  border-radius: 6px;
+  font: 900 2.4rem/1 var(--sans);
+  letter-spacing: 0.08em;
+  transform: rotate(12deg);
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+}
+.void-title {
+  margin: 0;
+  font: 700 1em/1.4 var(--mono);
+  color: var(--ink-red);
+}
+.void-sub {
+  max-width: 26ch;
+  margin: 0.35rem 0 0;
+  color: var(--ink-dim);
+  font-size: 0.9em;
+}
+.void-error {
+  margin: 0 0 0.5rem;
+  color: var(--ink-red);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.void-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-red);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* the one orchestrated moment: the strip feeding out of the printer */
+.tray.is-printing .strip {
+  animation: feed 1.1s steps(14, end) both;
+}
+.tray.is-printing .strip + .strip {
+  animation-delay: 0.9s;
+}
+@keyframes feed {
+  from {
+    clip-path: inset(0 -40px 100% -40px);
+    translate: 0 -12px;
+  }
+  to {
+    clip-path: inset(0 -40px -60px -40px);
+    translate: 0 0;
+  }
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 760px) {
+  .register {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "slab" "slip" "keys";
+  }
+  .editor {
+    height: 22rem;
+  }
+  .slip {
+    transform: none;
+  }
+  .slip-input {
+    min-height: 7rem;
+  }
+  .key {
+    flex: 1 1 100%;
+  }
+  .key-stop {
+    flex: 0 0 auto;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -0.75rem;
+    padding: 0.2rem 0.75rem 0.6rem;
+    scrollbar-width: none;
+  }
+  .chip {
+    flex: none;
+  }
+  .paper {
+    font-size: 13px;
+    padding-inline: 1rem;
+  }
+  .strip-void {
+    transform: none;
+    margin-top: 0;
+  }
+}
