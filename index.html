@@ -3,9 +3,65 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TrapScript</title>
+  <title>TrapScript: no cap</title>
+  <meta name="description" content="TrapScript is a small scripting language written in internet slang, with one rule underneath: it never lies to you, and never lies for you." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="/images/trapscript-logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/landing.css" />
 </head>
 <body>
-  <p>TrapScript (index)</p>
+  <!-- top:index -->
+  <main id="main">
+    <section class="hero">
+      <h1 class="hero-mark"><img src="/images/trapscript-wordmark.svg" alt="TrapScript" width="469" height="181" /></h1>
+      <div class="sticker"><p data-lettering="no-cap" class="ty-sticker">No cap</p></div>
+      <p class="hero-pitch">A small scripting language written in internet slang, with one rule underneath: it never lies to you, and never lies for you.</p>
+      <div class="hero-cta">
+        <a class="btn-big" href="/play.html"><span data-lettering="try-it" class="ty-btn">Try it</span></a>
+        <a class="link-quiet" href="/tour.html">or take the tour</a>
+      </div>
+    </section>
+
+    <section class="keys" aria-labelledby="keys-h">
+      <h2 id="keys-h" class="plainhead">Say it like this</h2>
+      <table class="keytable">
+        <thead><tr><th scope="col">TrapScript</th><th scope="col">what it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>hold</code></td><td>variable</td></tr>
+          <tr><td><code>locked</code></td><td>constant</td></tr>
+          <tr><td><code>ong / wait / nah</code></td><td>if / else if / else</td></tr>
+          <tr><td><code>spin / pause</code></td><td>while / break</td></tr>
+          <tr><td><code>motion / typeshi</code></td><td>function / return</td></tr>
+          <tr><td><code>spittin</code></td><td>print</td></tr>
+          <tr><td><code>deal { } nah { }</code></td><td>all or nothing, with a fallback</td></tr>
+          <tr><td><code>nocap / cap / nil</code></td><td>true / false / no value</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="niches" aria-labelledby="niches-h">
+      <h2 id="niches-h" data-lettering="the-three-niches" class="ty-section">The three niches</h2>
+      <p class="niches-sub">Three things TrapScript does that most small languages don't.</p>
+      <ul class="flyers">
+        <li class="flyer" data-niche="gas">
+          <h3 data-lettering="gas" class="ty-flyer">Gas</h3>
+          <p>Every program runs on a 20,000,000-step tank, so nothing runs forever.</p>
+          <a href="/tour.html#gas">See it in the tour</a>
+        </li>
+        <li class="flyer" data-niche="receipts">
+          <h3 data-lettering="receipts" class="ty-flyer">Receipts</h3>
+          <p>Errors show the failed operation with its values, plus the trail of calls that led there.</p>
+          <a href="/tour.html#receipts">See it in the tour</a>
+        </li>
+        <li class="flyer" data-niche="run-it-back">
+          <h3 data-lettering="run-it-back" class="ty-flyer">Run it back</h3>
+          <p>A deal puts back everything it touched if it fails, then runs its fallback.</p>
+          <a href="/tour.html#run-it-back">See it in the tour</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <!-- foot -->
 </body>
 </html>
