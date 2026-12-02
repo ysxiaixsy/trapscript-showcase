@@ -1,0 +1,17 @@
+{
+  "name": "trapscript-showcase",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview",
+    "type": "node tools/outline-type.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "opentype.js": "^2.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
