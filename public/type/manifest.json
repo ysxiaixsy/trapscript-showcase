@@ -1,0 +1,233 @@
+{
+  "no-cap": {
+    "text": "no cap",
+    "pricedown": {
+      "w": 278.6,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 224.5,
+      "h": 71.7
+    }
+  },
+  "trapscript": {
+    "text": "TrapScript",
+    "pricedown": {
+      "w": 497.7,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 433.5,
+      "h": 92.4
+    }
+  },
+  "playground": {
+    "text": "playground",
+    "pricedown": {
+      "w": 502.6,
+      "h": 103.8
+    },
+    "diploma": {
+      "w": 408.2,
+      "h": 90.7
+    }
+  },
+  "the-tour": {
+    "text": "the tour",
+    "pricedown": {
+      "w": 390.5,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 283.4,
+      "h": 88.5
+    }
+  },
+  "try-it": {
+    "text": "try it",
+    "pricedown": {
+      "w": 261.9,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 186.5,
+      "h": 89.9
+    }
+  },
+  "run-it": {
+    "text": "run it",
+    "pricedown": {
+      "w": 256,
+      "h": 66.5
+    },
+    "diploma": {
+      "w": 205.4,
+      "h": 75.1
+    }
+  },
+  "examples": {
+    "text": "examples",
+    "pricedown": {
+      "w": 423.4,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 331.7,
+      "h": 90.1
+    }
+  },
+  "input": {
+    "text": "input",
+    "pricedown": {
+      "w": 234.4,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 184.8,
+      "h": 90.2
+    }
+  },
+  "output": {
+    "text": "output",
+    "pricedown": {
+      "w": 314.9,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 232.1,
+      "h": 83.7
+    }
+  },
+  "gas": {
+    "text": "gas",
+    "pricedown": {
+      "w": 153.4,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 127.7,
+      "h": 79.8
+    }
+  },
+  "receipts": {
+    "text": "receipts",
+    "pricedown": {
+      "w": 388.8,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 273.7,
+      "h": 90.2
+    }
+  },
+  "run-it-back": {
+    "text": "run it back",
+    "pricedown": {
+      "w": 487.7,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 390.1,
+      "h": 75.9
+    }
+  },
+  "the-three-niches": {
+    "text": "the three niches",
+    "pricedown": {
+      "w": 748.6,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 550.5,
+      "h": 88.5
+    }
+  },
+  "keywords-and-scope": {
+    "text": "keywords and scope",
+    "pricedown": {
+      "w": 901,
+      "h": 103.8
+    },
+    "diploma": {
+      "w": 715.1,
+      "h": 91
+    }
+  },
+  "truthiness": {
+    "text": "truthiness",
+    "pricedown": {
+      "w": 497.6,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 367.2,
+      "h": 88.5
+    }
+  },
+  "no-conversion": {
+    "text": "no conversion",
+    "pricedown": {
+      "w": 614.8,
+      "h": 66.5
+    },
+    "diploma": {
+      "w": 499.3,
+      "h": 75.1
+    }
+  },
+  "and-or": {
+    "text": "&& and ||",
+    "pricedown": {
+      "w": 360.2,
+      "h": 93.6
+    },
+    "diploma": {
+      "w": 415.1,
+      "h": 116
+    }
+  },
+  "functions-and-closures": {
+    "text": "functions and closures",
+    "pricedown": {
+      "w": 1031.1,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 803.3,
+      "h": 75.1
+    }
+  },
+  "the-stash": {
+    "text": "the stash",
+    "pricedown": {
+      "w": 441.9,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 320.8,
+      "h": 88.5
+    }
+  },
+  "keywords": {
+    "text": "keywords",
+    "pricedown": {
+      "w": 443.6,
+      "h": 103.8
+    },
+    "diploma": {
+      "w": 349.5,
+      "h": 90.7
+    }
+  },
+  "the-words": {
+    "text": "the words",
+    "pricedown": {
+      "w": 470.9,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 357.3,
+      "h": 88.5
+    }
+  }
+}
