@@ -13,6 +13,11 @@
 // 3. Tour lessons. <!-- lesson:ID --> becomes the snippet src/samples/ID.trap,
 //    highlighted, beside the output recorded from the native interpreter in
 //    src/samples/recorded.json (see tools/record-outputs.mjs).
+//
+// 4. Links. Pages write links from the site root (<a href="/tour.html">), and they
+//    gain Vite's base, so the site also works from a sub-path like GitHub Pages.
+//    Vite rebases img, link, script and inline style url()s to public files itself,
+//    but leaves <a href> alone.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -81,6 +86,11 @@ function lessons(html: string, recorded: Recorded): string {
 
 const REPO = "https://github.com/ysxiaixsy/cmsc-124-rust";
 
+/** Root-relative <a href="/...">, rebased onto Vite's base ("/" leaves them as they are). */
+function rebaseLinks(html: string, base: string): string {
+  return html.replace(/(<a\s[^>]*?\bhref=")\/(?!\/)/g, `$1${base}`);
+}
+
 /** <!-- top:PAGE --> and <!-- foot -->: the bar and footer every page shares. */
 function chrome(html: string): string {
   const pages: [string, string, string][] = [
@@ -116,15 +126,19 @@ function chrome(html: string): string {
 }
 
 export function siteHtml(): Plugin {
+  let base = "/";
   return {
     name: "trapscript-site-html",
+    configResolved(config) {
+      base = config.base;
+    },
     transformIndexHtml: {
       order: "pre",
       handler(html) {
         const manifest = readJson<Manifest>("public", "type", "manifest.json");
         const recorded = readJson<Recorded>("src", "samples", "recorded.json");
         // lessons first: they bring their own lettering
-        return lettering(lessons(chrome(html), recorded), manifest);
+        return rebaseLinks(lettering(lessons(chrome(html), recorded), manifest), base);
       },
     },
   };
