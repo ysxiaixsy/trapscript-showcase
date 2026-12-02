@@ -3,6 +3,8 @@ import { defineConfig } from "vite";
 import { resolve } from "node:path";
 
 export default defineConfig({
+  // the interpreter's worker loads the wasm glue with a dynamic import
+  worker: { format: "es" },
   build: {
     rollupOptions: {
       input: {
