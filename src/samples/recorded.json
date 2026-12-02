@@ -1,0 +1,47 @@
+{
+  "scope": {
+    "stdout": "shadowed\nglobal\n2\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "truthiness": {
+    "stdout": "zero is truthy\nempty string is truthy\nnil is falsey\ncap is falsey\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "conversion": {
+    "stdout": "score: 10\n",
+    "stderr": "[line 3] Runtime error: Operands must be two numbers or two strings.\n",
+    "exit": 70
+  },
+  "logic": {
+    "stdout": "left\nright\nnil\n0\nnocap\ncap\nnil\nright\nnil\nzero is truthy\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "closure": {
+    "stdout": "1\ncounting\nguest\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "stash": {
+    "stdout": "total: 40\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "gas": {
+    "stdout": "0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n",
+    "stderr": "[line 4] Runtime error: Out of gas (100 steps).\n",
+    "exit": 70
+  },
+  "receipt": {
+    "stdout": "",
+    "stderr": "[line 3] Runtime error: Division by zero.\n  receipt:\n    90 / 0\n    in split_bill(total = 90, count = 0), called from line 7\n    in settle(), called from line 9\n",
+    "exit": 70
+  },
+  "deal": {
+    "stdout": "transfer failed, nothing changed\n100\n0\n",
+    "stderr": "",
+    "exit": 0
+  }
+}

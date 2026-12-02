@@ -1,0 +1,12 @@
+motion make_counter() {
+  hold count = 0;
+  motion next() {
+    count = count + 1;
+    typeshi count;
+  }
+  typeshi next;
+}
+hold tick = make_counter();
+spittin tick();
+spittin tick() > 1 && "counting";
+spittin nil || "guest";

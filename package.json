@@ -8,12 +8,20 @@
     "preview": "vite preview",
     "type": "node tools/outline-type.mjs",
     "wasm": "wasm-pack build web-wasm --release --target web --out-dir pkg",
-    "parity": "npm run wasm && cargo build --release --manifest-path interpreter/Cargo.toml && node tools/parity.mjs"
+    "parity": "npm run wasm && cargo build --release --manifest-path interpreter/Cargo.toml && node tools/parity.mjs",
+    "record": "node tools/record-outputs.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "opentype.js": "^2.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5"
   }
 }

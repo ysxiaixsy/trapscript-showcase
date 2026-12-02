@@ -1,0 +1,241 @@
+/* Landing: the wordmark slammed onto a halftone poster, the keyword table, and
+   the three niches as flyers pasted on a wall. */
+
+@import "./base.css";
+
+/* ---------- hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: calc(100svh - 76px);
+  padding: 2rem clamp(1rem, 4vw, 3rem) 5rem;
+  text-align: center;
+  isolation: isolate;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, var(--hot) 1.3px, transparent 1.8px) 0 0 / 14px 14px;
+  opacity: 0.35;
+  -webkit-mask: radial-gradient(ellipse 60% 55% at 50% 42%, #000 10%, transparent 75%);
+  mask: radial-gradient(ellipse 60% 55% at 50% 42%, #000 10%, transparent 75%);
+}
+.hero-mark {
+  margin: 0;
+  width: min(92vw, 1040px);
+}
+.hero-mark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(clamp(5px, 1.1vw, 12px) clamp(5px, 1.1vw, 12px) 0 var(--hot));
+  animation: slam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.sticker {
+  margin-top: clamp(-2.5rem, -3vw, -0.8rem);
+  margin-left: min(58vw, 660px);
+  padding: 0.7rem 1.2rem;
+  background: var(--acid);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  transform: rotate(-7deg);
+  box-shadow: 5px 5px 0 var(--ink);
+  animation: stick 0.35s 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.ty-sticker {
+  --ty-h: clamp(2rem, 4.5vw, 3.6rem);
+  --ty-c: var(--ink);
+}
+.hero-pitch {
+  max-width: 42ch;
+  margin: 2.4rem 0 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  line-height: 1.35;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.hero-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 2.6rem;
+}
+.ty-btn {
+  --ty-h: clamp(2.6rem, 6vw, 4.2rem);
+  --ty-c: var(--ink);
+  --ty-pos: center;
+}
+.link-quiet {
+  color: var(--mute);
+  font-weight: 600;
+}
+.link-quiet:hover {
+  color: var(--fg);
+}
+
+/* ---------- keywords ---------- */
+
+.keys {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 4rem clamp(1rem, 4vw, 2rem);
+}
+.plainhead {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.keytable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.keytable th {
+  padding: 0 0 0.6rem;
+  text-align: left;
+  color: var(--mute);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.keytable td {
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-top: 2px solid var(--line);
+  vertical-align: baseline;
+}
+.keytable td:first-child {
+  width: 1%;
+  padding-right: clamp(1.5rem, 6vw, 4rem);
+  white-space: nowrap;
+}
+.keytable td:first-child code {
+  color: var(--pop);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2.8vw, 2rem);
+  white-space: nowrap;
+}
+.keytable td:last-child {
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+}
+
+/* ---------- the three niches, as pasted flyers ---------- */
+
+.niches {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3rem clamp(1rem, 4vw, 2rem) 6rem;
+}
+.ty-section {
+  --ty-h: clamp(2.6rem, 6vw, 4.6rem);
+  --ty-c: var(--fg);
+}
+.niches-sub {
+  margin: 0.8rem 0 2.8rem;
+  color: var(--mute);
+  font-size: 1.15rem;
+}
+.flyers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flyer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.6rem 1.5rem 1.4rem;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+}
+.flyer p {
+  margin: 0;
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.flyer a {
+  font-weight: 800;
+  align-self: flex-start;
+}
+.ty-flyer {
+  --ty-h: clamp(2.2rem, 3.6vw, 3rem);
+  --ty-c: var(--ink);
+}
+.flyer[data-niche="gas"] {
+  background: var(--acid);
+  box-shadow: 8px 8px 0 var(--hot);
+  transform: rotate(-2deg);
+}
+.flyer[data-niche="receipts"] {
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--shadow-alt);
+  transform: rotate(1.2deg) translateY(1rem);
+}
+.flyer[data-niche="run-it-back"] {
+  background: var(--hot);
+  box-shadow: 8px 8px 0 var(--shadow-alt);
+  transform: rotate(-0.8deg);
+}
+
+/* ---------- the one entrance ---------- */
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(1.18) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stick {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-7deg);
+  }
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 760px) {
+  .sticker {
+    margin-top: 0.6rem;
+    margin-left: 30vw;
+  }
+  .flyers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flyer[data-niche="receipts"] {
+    transform: rotate(1.2deg);
+  }
+  .keytable thead {
+    display: none;
+  }
+  .keytable tr,
+  .keytable td {
+    display: block;
+    width: auto;
+  }
+  .keytable tr {
+    padding: 0.7rem 0;
+    border-top: 2px solid var(--line);
+  }
+  .keytable td {
+    padding: 0;
+    border: 0;
+  }
+}

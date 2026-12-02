@@ -3,9 +3,59 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TrapScript</title>
+  <title>Playground: TrapScript</title>
+  <meta name="description" content="Write TrapScript and run it in your browser: the output prints like a till receipt, with the tokens, the tree, and the gas it used." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="/images/trapscript-logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/play.css" />
+  <script type="module" src="/src/pages/play.ts"></script>
+  <noscript><style>.chips, .register, .printer { display: none; }</style></noscript>
 </head>
 <body>
-  <p>TrapScript (play)</p>
+  <!-- top:play -->
+  <main id="main" class="play">
+    <header class="play-head">
+      <h1 data-lettering="playground" class="ty-play">Playground</h1>
+      <p>Pick an example or write your own, ring it up, and read what it prints.</p>
+    </header>
+
+    <noscript>
+      <p class="noscript">The playground runs TrapScript right here in your browser, so it needs JavaScript. The <a href="/tour.html">tour</a> shows every lesson and its output without it.</p>
+    </noscript>
+
+    <div class="chips" id="chips" role="group" aria-label="Examples"></div>
+
+    <div class="register">
+      <section class="slab" aria-labelledby="program-label">
+        <div class="slab-top">
+          <label id="program-label" for="program">Program</label>
+          <span class="slab-file" id="file"></span>
+        </div>
+        <div class="editor" id="editor">
+          <textarea id="program" class="editor-plain" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        </div>
+      </section>
+
+      <section class="slip">
+        <label for="input" class="slip-label">Input <span>what <code>spill</code> reads, one line per call</span></label>
+        <textarea id="input" class="slip-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="This program doesn't read input."></textarea>
+      </section>
+
+      <div class="keys">
+        <button type="button" class="key" id="ring">Ring it up</button>
+        <button type="button" class="key key-stop" id="stop" hidden>Stop</button>
+        <button type="button" class="share" id="share">Copy share link</button>
+        <p class="keys-status" id="status" role="status"></p>
+      </div>
+    </div>
+
+    <section class="printer" aria-label="Output">
+      <div class="printer-slot" aria-hidden="true"></div>
+      <div class="tray" id="tray">
+        <p class="tray-idle">Printer ready. Press Ring it up to run the program and print what it says.</p>
+      </div>
+    </section>
+  </main>
+  <!-- foot -->
 </body>
 </html>
