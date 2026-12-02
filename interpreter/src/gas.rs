@@ -13,6 +13,8 @@ pub struct Gas {
     size: Option<u64>,
     // the line of the gas() call that set the tank, once one has
     set_on: Option<usize>,
+    // steps burned since the tank was filled, counted even when there is no limit
+    used: u64,
 }
 
 impl Gas {
@@ -21,6 +23,7 @@ impl Gas {
             left: Some(DEFAULT_TANK),
             size: Some(DEFAULT_TANK),
             set_on: None,
+            used: 0,
         }
     }
 
@@ -28,7 +31,10 @@ impl Gas {
     // program that ran out can never be mistaken for one that finished
     pub fn burn(&mut self) -> Result<(), String> {
         match self.left {
-            None => Ok(()),
+            None => {
+                self.used = self.used.saturating_add(1);
+                Ok(())
+            }
             Some(0) => {
                 let size = self.size.unwrap_or(0);
                 let unit = if size == 1 { "step" } else { "steps" };
@@ -36,6 +42,7 @@ impl Gas {
             }
             Some(left) => {
                 self.left = Some(left - 1);
+                self.used += 1;
                 Ok(())
             }
         }
@@ -51,11 +58,23 @@ impl Gas {
         self.left = size;
         self.size = size;
         self.set_on = Some(line);
+        self.used = 0;
         Ok(())
     }
 
     // the steps still in the tank, or None when there is no limit
     pub fn left(&self) -> Option<u64> {
         self.left
+    }
+
+    // how big the tank was when it was filled, or None when there is no limit
+    pub fn size(&self) -> Option<u64> {
+        self.size
+    }
+
+    // the steps burned since the tank was filled. never more than its size: the step that
+    // finds the tank empty is refused, not burned
+    pub fn used(&self) -> u64 {
+        self.used
     }
 }

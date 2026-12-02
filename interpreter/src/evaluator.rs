@@ -4,6 +4,7 @@ use std::rc::Rc;
 use crate::ast::{Expr, Literal, Program, Stmt};
 use crate::environment::{Environment, Snapshot};
 use crate::error::{Failed, RuntimeError, Stop};
+use crate::gas::Gas;
 use crate::runtime::Runtime;
 use crate::tokens::{Token, Tokentypes};
 use crate::value::{Function, Value};
@@ -32,7 +33,8 @@ enum Flow {
 }
 
 // emit values in source order so a later runtime failure preserves earlier output.
-// the caller owns the environment, so bindings can outlive one call: a REPL line, in practice
+// the caller owns the environment, so bindings can outlive one call: a REPL line, in practice.
+// the program's tank comes back too, whether it finished or failed, to show what it burned
 pub fn evaluate(
     program: &Program,
     environment: &Environment,
@@ -40,7 +42,7 @@ pub fn evaluate(
     input: &mut dyn BufRead,
     call_stack_bytes: usize,
     mut emit: impl FnMut(Value),
-) -> Result<(), RuntimeError> {
+) -> (Result<(), RuntimeError>, Gas) {
     let mut interpreter = Interpreter {
         output,
         emit: &mut emit,
@@ -51,7 +53,7 @@ pub fn evaluate(
     };
     // the parser rejects a typeshi outside a motion, so nothing at the top level can return.
     // an error that got this far is written up as a receipt if the program asked for one
-    match interpreter.execute_all(&program.statements, environment) {
+    let result = match interpreter.execute_all(&program.statements, environment) {
         Ok(_) => Ok(()),
         Err(mut error) => {
             if let Some(limits) = interpreter.runtime.receipts {
@@ -59,7 +61,8 @@ pub fn evaluate(
             }
             Err(error)
         }
-    }
+    };
+    (result, interpreter.runtime.gas)
 }
 
 // roughly where the host stack has reached: the address of a local in the current frame

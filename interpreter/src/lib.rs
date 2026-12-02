@@ -62,6 +62,11 @@ pub struct Ending {
     // the receipt of a runtime error, when the program asked for receipts. it is also part of
     // the error written to standard error
     pub receipt: Option<String>,
+    // the steps the program burned since its tank was filled, or None when nothing ran: in
+    // token and tree mode, and for a source rejected before it could run
+    pub gas_used: Option<u64>,
+    // the size of that tank, or None when nothing ran or the program asked for no limit
+    pub gas_tank: Option<u64>,
 }
 
 // everything a run wrote, gathered into strings exactly as the command line would print it
@@ -71,6 +76,8 @@ pub struct Outcome {
     pub stderr: String,
     pub exit_code: u8,
     pub receipt: Option<String>,
+    pub gas_used: Option<u64>,
+    pub gas_tank: Option<u64>,
 }
 
 // one global scope that runs share, so a binding made by one run is there for the next: a
@@ -106,6 +113,8 @@ impl Session {
         let ending = |exit_code| Ending {
             exit_code,
             receipt: None,
+            gas_used: None,
+            gas_tank: None,
         };
 
         let scanned = tokenizer(source);
@@ -151,7 +160,7 @@ impl Session {
             // token mode has already returned, before parsing
             Mode::Tokens => unreachable!(),
         };
-        let result = evaluator::evaluate(
+        let (result, gas) = evaluator::evaluate(
             &program,
             &self.environment,
             output,
@@ -159,15 +168,18 @@ impl Session {
             self.call_stack_bytes,
             |value| sink.out(&value.to_string()),
         );
-        match result {
-            Ok(()) => ending(EXIT_OK),
+        let (exit_code, receipt) = match result {
+            Ok(()) => (EXIT_OK, None),
             Err(error) => {
                 sink.err(&error.to_string());
-                Ending {
-                    exit_code: EXIT_RUNTIME_ERROR,
-                    receipt: error.receipt,
-                }
+                (EXIT_RUNTIME_ERROR, error.receipt)
             }
+        };
+        Ending {
+            exit_code,
+            receipt,
+            gas_used: Some(gas.used()),
+            gas_tank: gas.size(),
         }
     }
 
@@ -181,6 +193,8 @@ impl Session {
             stderr: written.stderr,
             exit_code: ending.exit_code,
             receipt: ending.receipt,
+            gas_used: ending.gas_used,
+            gas_tank: ending.gas_tank,
         }
     }
 }
