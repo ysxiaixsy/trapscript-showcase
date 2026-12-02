@@ -1,0 +1,10 @@
+hold wallet = 100;
+hold savings = 0;
+deal {
+  wallet = wallet - 50;
+  savings = savings + 50 / 0;
+} nah {
+  spittin "transfer failed, nothing changed";
+}
+spittin wallet;
+spittin savings;

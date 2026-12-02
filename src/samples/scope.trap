@@ -1,0 +1,9 @@
+hold label = "global";
+hold count = 1;
+{
+  hold label = "shadowed";
+  spittin label;
+  count = count + 1;
+}
+spittin label;
+spittin count;

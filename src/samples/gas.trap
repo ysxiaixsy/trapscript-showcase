@@ -1,0 +1,5 @@
+gas(100);
+hold i = 0;
+spin (i < 10) {
+  spittin i;
+}

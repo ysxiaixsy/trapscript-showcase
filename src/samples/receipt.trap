@@ -1,0 +1,9 @@
+receipts(5, 40);
+motion split_bill(total, count) {
+  typeshi total / count;
+}
+motion settle() {
+  hold guests = 0;
+  typeshi split_bill(90, guests);
+}
+settle();

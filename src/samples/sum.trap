@@ -1,0 +1,7 @@
+hold total = 0;
+hold line;
+spin (line = spill()) {
+  hold n = digits(line);
+  ong (n == nil) { spittin "skipped: " + line; } nah { total = total + n; }
+}
+spittin total;

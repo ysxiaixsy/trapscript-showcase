@@ -1,0 +1,11 @@
+hold prices = stash();
+stack(prices, 5);
+stack(prices, 15);
+stack(prices, 20);
+hold total = 0;
+hold i = 0;
+spin (i < size(prices)) {
+  total = total + grab(prices, i);
+  i = i + 1;
+}
+spittin "total: " + sayit(total);
