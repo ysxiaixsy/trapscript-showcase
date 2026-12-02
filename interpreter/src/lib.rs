@@ -22,8 +22,8 @@ use parser::Parser;
 use tokenizer::tokenizer;
 
 // the parser and evaluator recurse once per level of nesting, and the default main-thread
-// stack is only 1 MB on Windows. parser::MAX_NESTING is sized to fit inside this, and
-// evaluator::CALL_STACK_BYTES is the share of it that calls are allowed to fill
+// stack is only 1 MB on Windows, so the command line runs the interpreter on a thread with a
+// stack this big. parser::MAX_NESTING is sized to fit inside it
 pub const STACK_BYTES: usize = 256 * 1024 * 1024;
 
 // exit codes, following sysexits: 65 (EX_DATAERR) for a bad command line, unreadable file, or
@@ -77,18 +77,20 @@ pub struct Outcome {
 // REPL line, in practice. a file gets a session of its own
 pub struct Session {
     environment: Environment,
-}
-
-impl Default for Session {
-    fn default() -> Self {
-        Self::new()
-    }
+    // how much of the stack calls may fill before the next one is refused
+    call_stack_bytes: usize,
 }
 
 impl Session {
-    pub fn new() -> Self {
+    // stack_bytes is the size of the stack the session runs on: STACK_BYTES for the command
+    // line. every call runs on that stack, so a motion that never stops calling itself would
+    // otherwise overflow it and abort the process. calls may fill three quarters of it; the
+    // quarter held back is for the last call's own body, which the parser has already limited
+    // to MAX_NESTING levels
+    pub fn new(stack_bytes: usize) -> Self {
         Self {
             environment: natives::globals(),
+            call_stack_bytes: stack_bytes / 4 * 3,
         }
     }
 
@@ -149,9 +151,14 @@ impl Session {
             // token mode has already returned, before parsing
             Mode::Tokens => unreachable!(),
         };
-        let result = evaluator::evaluate(&program, &self.environment, output, input, |value| {
-            sink.out(&value.to_string())
-        });
+        let result = evaluator::evaluate(
+            &program,
+            &self.environment,
+            output,
+            input,
+            self.call_stack_bytes,
+            |value| sink.out(&value.to_string()),
+        );
         match result {
             Ok(()) => ending(EXIT_OK),
             Err(error) => {
@@ -176,11 +183,6 @@ impl Session {
             receipt: ending.receipt,
         }
     }
-}
-
-// runs a source in a fresh session and gathers what it wrote
-pub fn run_collect(source: &str, input: &str, mode: Mode) -> Outcome {
-    Session::new().collect(source, input, mode)
 }
 
 // a sink that keeps each message, with the line ending println! would have added

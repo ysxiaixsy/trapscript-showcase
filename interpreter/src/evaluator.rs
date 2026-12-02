@@ -8,12 +8,6 @@ use crate::runtime::Runtime;
 use crate::tokens::{Token, Tokentypes};
 use crate::value::{Function, Value};
 
-// how much of the interpreter's stack calls may fill before the next one is refused. every
-// call runs on the host stack, so a motion that never stops calling itself would otherwise
-// overflow it and abort the process. the quarter held back is for the last call's own body,
-// which the parser has already limited to MAX_NESTING levels
-const CALL_STACK_BYTES: usize = crate::STACK_BYTES / 4 * 3;
-
 // what a bare expression statement does with its value. a `spittin` statement always emits;
 // this only decides whether an expression statement does too, which is the single difference
 // between running a program and inspecting one with --eval
@@ -44,12 +38,14 @@ pub fn evaluate(
     environment: &Environment,
     output: Output,
     input: &mut dyn BufRead,
+    call_stack_bytes: usize,
     mut emit: impl FnMut(Value),
 ) -> Result<(), RuntimeError> {
     let mut interpreter = Interpreter {
         output,
         emit: &mut emit,
         stack_base: stack_address(),
+        call_stack_bytes,
         runtime: Runtime::new(input),
         line: 1,
     };
@@ -78,6 +74,8 @@ struct Interpreter<'a> {
     emit: &'a mut dyn FnMut(Value),
     // where the host stack stood when the run began. calls measure their depth from here
     stack_base: usize,
+    // how far past stack_base calls may reach before the next one is a stack overflow
+    call_stack_bytes: usize,
     // what natives can read and change about the run in progress
     runtime: Runtime<'a>,
     // the line the step being charged belongs to: the statement being run, the spin whose
@@ -402,7 +400,7 @@ impl Interpreter<'_> {
                 arguments,
             }));
         }
-        if self.stack_base.abs_diff(stack_address()) > CALL_STACK_BYTES {
+        if self.stack_base.abs_diff(stack_address()) > self.call_stack_bytes {
             return Err(RuntimeError::new(paren, "Stack overflow."));
         }
 

@@ -71,7 +71,8 @@ fn run_cli() -> ExitCode {
             Ok(source) => {
                 // spill reads standard input a line at a time, as the program asks for it
                 let mut input = io::stdin().lock();
-                let ending = Session::new().run(&source, mode, &mut Terminal, &mut input);
+                let ending =
+                    Session::new(STACK_BYTES).run(&source, mode, &mut Terminal, &mut input);
                 ExitCode::from(ending.exit_code)
             }
             Err(error) => {
@@ -95,7 +96,7 @@ fn usage_error(message: &str) -> ExitCode {
 
 fn repl(mode: Mode) {
     // One session for the whole REPL: a runtime error ends a line, not its variables.
-    let session = Session::new();
+    let session = Session::new(STACK_BYTES);
     loop {
         print!("> ");
         if let Err(error) = io::stdout().flush() {
