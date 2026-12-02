@@ -1,0 +1,193 @@
+// the interpreter as a library: the pipeline from source text to output, with the reading
+// and writing left to whoever runs it. the command line in main.rs prints as it goes; a
+// browser collects everything into strings with Session::collect
+mod ast;
+mod environment;
+mod error;
+mod evaluator;
+mod gas;
+mod natives;
+mod parser;
+mod printer;
+mod receipt;
+mod runtime;
+mod tokenizer;
+mod tokens;
+mod value;
+
+use environment::Environment;
+use parser::Parser;
+use tokenizer::tokenizer;
+
+// the parser and evaluator recurse once per level of nesting, and the default main-thread
+// stack is only 1 MB on Windows. parser::MAX_NESTING is sized to fit inside this, and
+// evaluator::CALL_STACK_BYTES is the share of it that calls are allowed to fill
+pub const STACK_BYTES: usize = 256 * 1024 * 1024;
+
+// exit codes, following sysexits: 65 (EX_DATAERR) for a bad command line, unreadable file, or
+// scan or parse error, and 70 (EX_SOFTWARE) for a runtime error or an interpreter failure
+pub const EXIT_OK: u8 = 0;
+pub const EXIT_BAD_INPUT: u8 = 65;
+pub const EXIT_RUNTIME_ERROR: u8 = 70;
+
+// what to do with a source, one per way of running the command line
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    // ./run <file>: run it, and only `spittin` prints
+    Run,
+    // ./run --eval <file>: run it, and every expression statement shows its value too
+    Eval,
+    // ./run --tokenize <file>: every token, without running anything
+    Tokens,
+    // ./run --parse <file>: the tree of every statement, without running anything
+    Tree,
+}
+
+// where a run writes. each message is one or more lines, given without the final line ending:
+// the command line prints it with println! or eprintln!, so the ending is the sink's to add
+pub trait Sink {
+    // standard output: values, tokens, and trees
+    fn out(&mut self, message: &str);
+    // standard error: scan, parse, and runtime errors
+    fn err(&mut self, message: &str);
+}
+
+// how a run ended
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Ending {
+    // what the command line exits with: EXIT_OK, EXIT_BAD_INPUT, or EXIT_RUNTIME_ERROR
+    pub exit_code: u8,
+    // the receipt of a runtime error, when the program asked for receipts. it is also part of
+    // the error written to standard error
+    pub receipt: Option<String>,
+}
+
+// everything a run wrote, gathered into strings exactly as the command line would print it
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Outcome {
+    pub stdout: String,
+    pub stderr: String,
+    pub exit_code: u8,
+    pub receipt: Option<String>,
+}
+
+// one global scope that runs share, so a binding made by one run is there for the next: a
+// REPL line, in practice. a file gets a session of its own
+pub struct Session {
+    environment: Environment,
+}
+
+impl Default for Session {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Session {
+    pub fn new() -> Self {
+        Self {
+            environment: natives::globals(),
+        }
+    }
+
+    // files and REPL lines share the same scan, parse, and evaluation path
+    pub fn run(&self, source: &str, mode: Mode, sink: &mut dyn Sink) -> Ending {
+        let ending = |exit_code| Ending {
+            exit_code,
+            receipt: None,
+        };
+
+        let scanned = tokenizer(source);
+        if !scanned.errors.is_empty() {
+            // token mode also reports the tokens preceding the first scan error
+            if let Mode::Tokens = mode
+                && let Some(end) = scanned.first_error_at
+            {
+                for token in &scanned.tokens[..end] {
+                    sink.err(&format!("{token:#?}"));
+                }
+            }
+            for error in scanned.errors {
+                sink.err(&format!("Error: {error}"));
+            }
+            return ending(EXIT_BAD_INPUT);
+        }
+        if let Mode::Tokens = mode {
+            for token in scanned.tokens {
+                sink.out(&format!("{token:#?}"));
+            }
+            return ending(EXIT_OK);
+        }
+
+        // reject the whole source before printing trees or evaluating expressions
+        let program = match Parser::new(scanned.tokens).parse() {
+            Ok(program) => program,
+            Err(errors) => {
+                for error in errors {
+                    sink.err(&error.message);
+                }
+                return ending(EXIT_BAD_INPUT);
+            }
+        };
+        // the two execution modes differ only in what a bare expression statement does
+        let output = match mode {
+            Mode::Tree => {
+                printer::print(&program, |tree| sink.out(&tree));
+                return ending(EXIT_OK);
+            }
+            Mode::Eval => evaluator::Output::EveryValue,
+            Mode::Run => evaluator::Output::PrintOnly,
+            // token mode has already returned, before parsing
+            Mode::Tokens => unreachable!(),
+        };
+        let result = evaluator::evaluate(&program, &self.environment, output, |value| {
+            sink.out(&value.to_string())
+        });
+        match result {
+            Ok(()) => ending(EXIT_OK),
+            Err(error) => {
+                sink.err(&error.to_string());
+                Ending {
+                    exit_code: EXIT_RUNTIME_ERROR,
+                    receipt: error.receipt,
+                }
+            }
+        }
+    }
+
+    // runs a source and gathers what it wrote, for a host with no terminal of its own
+    pub fn collect(&self, source: &str, mode: Mode) -> Outcome {
+        let mut written = Collected::default();
+        let ending = self.run(source, mode, &mut written);
+        Outcome {
+            stdout: written.stdout,
+            stderr: written.stderr,
+            exit_code: ending.exit_code,
+            receipt: ending.receipt,
+        }
+    }
+}
+
+// runs a source in a fresh session and gathers what it wrote
+pub fn run_collect(source: &str, mode: Mode) -> Outcome {
+    Session::new().collect(source, mode)
+}
+
+// a sink that keeps each message, with the line ending println! would have added
+#[derive(Default)]
+struct Collected {
+    stdout: String,
+    stderr: String,
+}
+
+impl Sink for Collected {
+    fn out(&mut self, message: &str) {
+        self.stdout.push_str(message);
+        self.stdout.push('\n');
+    }
+
+    fn err(&mut self, message: &str) {
+        self.stderr.push_str(message);
+        self.stderr.push('\n');
+    }
+}

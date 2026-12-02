@@ -5,7 +5,7 @@ use crate::tokens::{LiteralValue, Token, Tokentypes};
 
 // the deepest a statement's tree can get, counting each enclosing block and each expression
 // level. the parser, the evaluator, the printer, and dropping the tree all recurse once per
-// level, so this has to fit inside main::STACK_BYTES. past it the parser reports a syntax
+// level, so this has to fit inside STACK_BYTES in lib.rs. past it the parser reports a syntax
 // error, because overflowing the stack aborts the process
 const MAX_NESTING: usize = 10_000;
 
