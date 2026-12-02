@@ -1,0 +1,265 @@
+/* TrapScript site: tokens, page chrome and the pieces every page shares.
+   Street-poster look: near-black, hot pink and acid yellow in the dark (the
+   default); paper white with a deeper pink in the light. */
+
+:root {
+  --bg: #0d0b0f;
+  --panel: #17131b;
+  --fg: #f4f1fa;
+  --mute: #a39cb1;
+  --line: #2e2835;
+  --hot: #ff2e8a;
+  --acid: #e5ff2e;
+  --ink: #0d0b0f;
+  --paper: #fbfaf4;
+  /* the accent that reads on --bg */
+  --pop: var(--acid);
+  /* hard offset shadow behind stickers and flyers */
+  --shadow-alt: var(--acid);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* syntax colours, on the dark code panels */
+  --tk-keyword: #ff5fa6;
+  --tk-literal: #c39bff;
+  --tk-native: #e5ff2e;
+  --tk-string: #ffc66b;
+  --tk-number: #7fe3d8;
+  --tk-comment: #8a8396;
+
+  color-scheme: dark;
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f5f1;
+    --panel: #ffffff;
+    --fg: #141016;
+    --mute: #5b5564;
+    --line: #d5d0da;
+    --hot: #d4006b;
+    --pop: var(--hot);
+    --shadow-alt: var(--ink);
+
+    --tk-keyword: #c4005f;
+    --tk-literal: #6b2fc9;
+    --tk-native: #4a5d00;
+    --tk-string: #8a4b00;
+    --tk-number: #00706a;
+    --tk-comment: #6f6878;
+
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 1.0625rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 3px;
+}
+
+code,
+pre,
+textarea {
+  font-family: var(--mono);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--acid);
+  color: var(--ink);
+  font-weight: 800;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* ---------- lettering: outlined SVG drawn as a recolourable mask ----------
+   Markup comes from tools/site-html.ts: --ar is the SVG's aspect ratio and
+   --ty-url its path. The element's own text is the fallback. */
+
+.ty {
+  margin: 0;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ty-c, currentColor);
+}
+.ty-text {
+  font-size: var(--ty-fs, calc(var(--ty-h, 3rem) * 0.8));
+}
+.ty-art {
+  display: none;
+}
+@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
+  .ty .ty-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ty .ty-art {
+    display: block;
+    height: var(--ty-h, 3rem);
+    aspect-ratio: var(--ar);
+    max-width: 100%;
+    background: var(--ty-c, currentColor);
+    -webkit-mask: var(--ty-url) no-repeat var(--ty-pos, left center) / contain;
+    mask: var(--ty-url) no-repeat var(--ty-pos, left center) / contain;
+  }
+}
+
+/* ---------- top bar ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem);
+}
+.top-logo img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+.top nav {
+  display: flex;
+  gap: clamp(0.8rem, 2.5vw, 1.8rem);
+  font-weight: 700;
+}
+.top nav a {
+  text-decoration: none;
+  padding-block: 0.25rem;
+  border-bottom: 3px solid transparent;
+}
+.top nav a:hover,
+.top nav a[aria-current="page"] {
+  border-bottom-color: var(--hot);
+}
+
+/* ---------- footer ---------- */
+
+.foot {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 3rem 1rem 6rem;
+  border-top: 4px solid var(--hot);
+  text-align: center;
+  color: var(--mute);
+}
+.foot p {
+  margin: 0;
+}
+.foot-mark {
+  width: 180px;
+  height: auto;
+  margin-bottom: 1rem;
+}
+.foot-credits {
+  color: var(--fg);
+  font-weight: 700;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.4rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* ---------- the big sticker button ---------- */
+
+.btn-big {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.1rem 2.6rem;
+  background: var(--acid);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--hot);
+  text-decoration: none;
+  transform: rotate(-1.5deg);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn-big:hover {
+  transform: rotate(-1.5deg) translate(-3px, -3px);
+  box-shadow: 11px 11px 0 var(--hot);
+}
+.btn-big:active {
+  transform: rotate(-1.5deg) translate(4px, 4px);
+  box-shadow: 4px 4px 0 var(--hot);
+}
+
+/* ---------- syntax colours (static snippets and the editor) ---------- */
+
+.tk-keyword {
+  color: var(--tk-keyword);
+  font-weight: 700;
+}
+.tk-literal {
+  color: var(--tk-literal);
+}
+.tk-native {
+  color: var(--tk-native);
+}
+.tk-string {
+  color: var(--tk-string);
+}
+.tk-number {
+  color: var(--tk-number);
+}
+.tk-comment {
+  color: var(--tk-comment);
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
