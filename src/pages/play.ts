@@ -124,6 +124,11 @@ chipRow.append(...chips);
 
 function pressChip(id: string | null): void {
   chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.id === id)));
+  // on a phone the chips are one scrolling row: bring the pressed one into it
+  const pressed = chips.find((c) => c.dataset.id === id);
+  if (pressed && chipRow.scrollWidth > chipRow.clientWidth) {
+    chipRow.scrollLeft += pressed.getBoundingClientRect().left - chipRow.getBoundingClientRect().left - 12;
+  }
 }
 
 function edited(): void {
