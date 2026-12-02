@@ -1,14 +1,15 @@
 // Three static pages, each its own entry.
 //
-// GitHub Pages serves the site from a sub-path, so `vite build --mode pages`
-// (npm run build:pages) builds for it. The base lives here, not on the command
-// line, because Git Bash rewrites an argument like /trapscript-showcase/ into a
-// Windows path. Everything else builds and serves from the root.
+// `vite build --mode pages` (npm run build:pages) builds for GitHub Pages. The
+// site has its own domain there, so it is served from the root; if it ever moves
+// back to github.io/trapscript-showcase/, set PAGES_BASE to that sub-path. The
+// base lives here, not on the command line, because Git Bash rewrites an argument
+// like /trapscript-showcase/ into a Windows path.
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { siteHtml } from "./tools/site-html.ts";
 
-const PAGES_BASE = "/trapscript-showcase/";
+const PAGES_BASE = "/";
 
 export default defineConfig(({ mode }) => ({
   base: mode === "pages" ? PAGES_BASE : "/",
