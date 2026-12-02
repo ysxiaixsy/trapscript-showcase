@@ -6,11 +6,13 @@
 @import "./base.css";
 
 .play {
-  --counter: #1c2727;
-  --counter-hi: #263433;
-  --counter-edge: #0f1616;
-  --counter-ink: #d9e0d8;
-  --counter-dim: #93a29d;
+  /* the counter is the page itself, so the playground sits on the same
+     background as every other page */
+  --counter: var(--bg);
+  --counter-hi: var(--line);
+  --counter-edge: var(--line);
+  --counter-ink: var(--fg);
+  --counter-dim: var(--mute);
   --paper: #f3f1e7;
   --paper-shade: #e6e3d6;
   --ink: #2a2930;
@@ -31,22 +33,10 @@
   display: block;
   padding: clamp(1.5rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2rem) 5rem;
   background-color: var(--counter);
-  /* laminate speckle */
-  background-image:
-    radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1.5px),
-    radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.5px);
-  background-size: 7px 7px, 11px 11px;
-  background-position: 0 0, 3px 5px;
   color: var(--counter-ink);
-  border-top: 4px solid var(--hot);
 }
 @media (prefers-color-scheme: light) {
   .play {
-    --counter: #cdd3cc;
-    --counter-hi: #dde2db;
-    --counter-edge: #aab3ab;
-    --counter-ink: #1f2a28;
-    --counter-dim: #4d5c58;
     --paper: #fffef9;
     --paper-shade: #efede4;
     --slab: #1f2a2a;
