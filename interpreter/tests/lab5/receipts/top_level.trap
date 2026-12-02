@@ -1,0 +1,3 @@
+receipts(5, 40);
+// an error with nothing to add still says where it was
+spittin nope; // expect runtime error: at the top level, outside any motion or spin

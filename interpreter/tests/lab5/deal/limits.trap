@@ -1,0 +1,40 @@
+// what has been said stays said: output can't be taken back
+deal {
+  spittin "said"; // expect: said
+  1 / 0;
+} nah {
+  spittin "and it stays said"; // expect: and it stays said
+}
+// a failure anywhere under the deal counts, including inside a motion it called
+hold total = 5;
+motion spoil() {
+  total = 999;
+  typeshi nil + 1;
+}
+deal {
+  spoil();
+} nah {}
+spittin total; // expect: 5
+// a typeshi or pause inside a deal is a success, and passes up like anywhere else
+motion first_big(limit) {
+  hold i = 0;
+  spin (nocap) {
+    deal {
+      i = i + 1;
+      ong (i * i > limit) {
+        typeshi i;
+      }
+    }
+  }
+}
+spittin first_big(20); // expect: 5
+hold n = 0;
+spin (nocap) {
+  deal {
+    n = n + 1;
+    ong (n == 3) {
+      pause;
+    }
+  }
+}
+spittin n; // expect: 3

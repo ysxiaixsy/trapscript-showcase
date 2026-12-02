@@ -1,0 +1,10 @@
+[package]
+name = "cmsc-124-rust"
+version = "0.1.0"
+edition = "2024"
+
+# the library is the interpreter; src/main.rs is the command line on top of it
+[lib]
+name = "trapscript"
+
+[dependencies]

@@ -1,0 +1,22 @@
+// each deal keeps its own copy. an inner failure puts back only the inner deal's changes
+hold x = 1;
+deal {
+  x = 2;
+  deal {
+    x = 3;
+    1 / 0;
+  } nah {
+    spittin x; // expect: 2
+  }
+  x = x + 10;
+}
+spittin x; // expect: 12
+// an outer failure puts back everything, including what an inner deal had kept
+deal {
+  x = 50;
+  deal {
+    x = 60;
+  }
+  1 / 0;
+} nah {}
+spittin x; // expect: 12

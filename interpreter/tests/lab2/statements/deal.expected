@@ -1,0 +1,2 @@
+(deal (block (hold x 1.0)) (block (spittin 2.0)))
+(deal (block))

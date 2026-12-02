@@ -1,0 +1,3 @@
+receipts(5, 40);
+// strings keep their quotes, so "5" and 5 look different
+"5" + 1; // expect runtime error: "5" + 1

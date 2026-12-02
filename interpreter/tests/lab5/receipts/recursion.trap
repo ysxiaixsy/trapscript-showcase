@@ -1,0 +1,11 @@
+receipts(5, 40);
+// deep recursion repeats one place in the trail, so the repeats collapse into one line
+motion countdown(n) {
+  ong (n == 0) {
+    typeshi 1 / 0;
+  }
+  typeshi countdown(n - 1);
+}
+countdown(50); // expect runtime error: 1 / 0
+// expect runtime error: in countdown(n = 0), called from line 7 (repeated 49 more times)
+// expect runtime error: in countdown(n = 50), called from line 9

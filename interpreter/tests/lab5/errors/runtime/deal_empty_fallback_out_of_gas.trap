@@ -1,0 +1,5 @@
+// running out of gas is final. the deal is put back, but its fallback doesn't run and the
+// error carries on, so even an empty fallback can't make a program that ran dry look finished
+deal {
+  spin (nocap) {}
+} nah {} // expect runtime error: Out of gas (20000000 steps).

@@ -1,0 +1,24 @@
+Token {
+    token_type: Deal,
+    lexeme: "deal",
+    literal: None,
+    line: 1,
+}
+Token {
+    token_type: Identifier,
+    lexeme: "dealer",
+    literal: None,
+    line: 1,
+}
+Token {
+    token_type: Nah,
+    lexeme: "nah",
+    literal: None,
+    line: 1,
+}
+Token {
+    token_type: Eof,
+    lexeme: "",
+    literal: None,
+    line: 2,
+}

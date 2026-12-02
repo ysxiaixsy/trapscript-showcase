@@ -1,0 +1,6 @@
+// with no parameters there was nothing to keep, so the motion is listed as usual
+motion main() {
+  receipts(nil, nil);
+  hold x = 1 / 0;
+}
+main(); // expect runtime error: in main(), called from line 6

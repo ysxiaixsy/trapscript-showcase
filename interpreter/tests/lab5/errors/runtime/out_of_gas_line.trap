@@ -1,0 +1,8 @@
+// the step that runs the tank dry is reported on its own line, not on the last line that
+// happened to have a name on it
+gas(3);
+hold a = 1;
+{
+  spittin 5; // expect: 5
+}
+spittin 6; // expect runtime error: [line 8] Runtime error: Out of gas (3 steps).

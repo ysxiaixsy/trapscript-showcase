@@ -1,0 +1,6 @@
+// calls draw from the same tank, so recursion runs dry like a loop
+gas(1000);
+motion forever() {
+  typeshi forever();
+}
+forever(); // expect runtime error: Out of gas (1000 steps).

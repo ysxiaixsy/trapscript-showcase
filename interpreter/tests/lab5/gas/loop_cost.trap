@@ -1,0 +1,12 @@
+// a spin costs a step for itself, one for every condition check, and the steps of its body
+gas(100);
+hold i = 0;
+// the spin (1), four condition checks (4), and three passes of a block holding one
+// statement (3 x 2) come to 11
+spin (i < 3) {
+  i = i + 1;
+}
+spittin gas_left(); // expect: 86
+// a loop that runs zero times still pays for the spin and its one check
+spin (cap) {}
+spittin gas_left(); // expect: 82

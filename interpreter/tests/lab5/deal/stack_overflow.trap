@@ -1,0 +1,13 @@
+// a stack overflow is different: by the time the deal sees it, every call has already
+// returned, so the program can safely carry on. the deal is put back and its fallback runs
+hold depth = 0;
+motion dive() {
+  depth = depth + 1;
+  typeshi dive();
+}
+deal {
+  dive();
+} nah {
+  spittin "too deep, run back"; // expect: too deep, run back
+}
+spittin depth; // expect: 0

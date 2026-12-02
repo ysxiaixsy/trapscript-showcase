@@ -1,0 +1,13 @@
+// a motion that turned receipts on partway through is still in the trail. its arguments were
+// bound before receipts started, so the receipt says they weren't kept instead of leaving
+// the motion out
+motion outer(n) {
+  receipts(nil, nil);
+  typeshi inner(n);
+}
+motion inner(m) {
+  typeshi m / 0;
+}
+outer(4); // expect runtime error: 4 / 0
+// expect runtime error: in inner(m = 4), called from line 6
+// expect runtime error: in outer(arguments not kept), called from line 11

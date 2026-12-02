@@ -1,0 +1,4 @@
+// what was printed before the tank ran dry stays printed
+gas(10);
+spittin "before"; // expect: before
+spin (nocap) {} // expect runtime error: Out of gas (10 steps).

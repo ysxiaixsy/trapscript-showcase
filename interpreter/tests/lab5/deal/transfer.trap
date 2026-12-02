@@ -1,0 +1,21 @@
+// a deal happens completely or not at all. this transfer fails halfway, so the half that
+// already happened is put back and the fallback runs instead
+hold wallet = 100;
+hold savings = 0;
+deal {
+  wallet = wallet - 50;
+  savings = savings + 50 / 0;
+} nah {
+  spittin "transfer failed, nothing changed"; // expect: transfer failed, nothing changed
+}
+spittin wallet; // expect: 100
+spittin savings; // expect: 0
+// a deal that succeeds keeps every change, and its fallback never runs
+deal {
+  wallet = wallet - 50;
+  savings = savings + 50;
+} nah {
+  spittin "never printed";
+}
+spittin wallet; // expect: 50
+spittin savings; // expect: 50

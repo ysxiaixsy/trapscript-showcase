@@ -1,0 +1,6 @@
+receipts(5, 40);
+// a wrong count shows the call as it was made
+motion add(a, b) {
+  typeshi a + b;
+}
+add(1); // expect runtime error: add(1)

@@ -1,0 +1,3 @@
+// an empty body still costs a step a pass, and so does every condition check
+gas(50);
+spin (nocap) {} // expect runtime error: Out of gas (50 steps).

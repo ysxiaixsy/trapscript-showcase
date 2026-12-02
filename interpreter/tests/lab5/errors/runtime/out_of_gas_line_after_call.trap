@@ -1,0 +1,8 @@
+// after a call returns, the next step is charged to the caller's line, not the callee's
+motion f() {
+  hold y = 1;
+  hold z = 2;
+}
+gas(4);
+f();
+spittin 7; // expect runtime error: [line 8] Runtime error: Out of gas (4 steps).

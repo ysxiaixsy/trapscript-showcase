@@ -1,0 +1,18 @@
+receipts(2, 40);
+// depth caps how many places of the trail are shown, and says how many were left out
+motion a() {
+  typeshi b();
+}
+motion b() {
+  typeshi c();
+}
+motion c() {
+  typeshi d();
+}
+motion d() {
+  typeshi nil + 1;
+}
+a(); // expect runtime error: nil + 1
+// expect runtime error: in d(), called from line 10
+// expect runtime error: in c(), called from line 7
+// expect runtime error: … 2 more

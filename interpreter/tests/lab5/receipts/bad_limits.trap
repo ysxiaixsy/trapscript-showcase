@@ -1,0 +1,1 @@
+receipts(1.5, 40); // expect runtime error: Receipt limits must be whole numbers or nil.

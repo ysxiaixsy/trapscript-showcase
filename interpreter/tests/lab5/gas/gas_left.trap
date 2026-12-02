@@ -1,0 +1,10 @@
+// gas(n) gives the program exactly n steps from that line on. every statement costs a step
+// and every call costs a step, so a spittin of a call costs two
+gas(100);
+spittin gas_left(); // expect: 98
+spittin gas_left(); // expect: 96
+hold x = 1;
+spittin gas_left(); // expect: 93
+// a native call costs a step like any other call
+sayit(x);
+spittin gas_left(); // expect: 89

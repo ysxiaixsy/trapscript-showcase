@@ -1,0 +1,7 @@
+receipts(5, 40);
+// the receipt shows what each call was given, not what its parameters held when it failed
+motion halve(n) {
+  n = 0;
+  typeshi 10 / n;
+}
+halve(8); // expect runtime error: in halve(n = 8), called from line 7

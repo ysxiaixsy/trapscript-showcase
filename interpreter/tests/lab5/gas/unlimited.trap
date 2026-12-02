@@ -1,0 +1,9 @@
+// gas(nil) takes the limit away, on purpose and in plain sight. gas_left() is then nil
+gas(nil);
+spittin gas_left(); // expect: nil
+hold i = 0;
+spin (i < 1000) {
+  i = i + 1;
+}
+spittin i; // expect: 1000
+spittin gas_left(); // expect: nil

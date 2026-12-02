@@ -1,0 +1,38 @@
+// a deal puts back everything it could reach, not just the variables around it
+// a closure's own count is reachable through the function, so it goes back too
+motion make_counter() {
+  hold count = 0;
+  motion next() {
+    count = count + 1;
+    typeshi count;
+  }
+  typeshi next;
+}
+hold tally = make_counter();
+tally();
+tally();
+deal {
+  tally();
+  tally();
+  1 / 0;
+} nah {}
+spittin tally(); // expect: 3
+// a stash's contents go back into the same stash, so every name for it sees the old contents
+hold scores = stash();
+stack(scores, 1);
+hold same = scores;
+deal {
+  stack(scores, 2);
+  put(scores, 0, 9);
+  nil + 1;
+} nah {}
+spittin scores; // expect: [1]
+spittin same == scores; // expect: nocap
+// a stash that holds itself is copied once, not forever
+hold loop = stash();
+stack(loop, loop);
+deal {
+  stack(loop, 5);
+  1 / 0;
+} nah {}
+spittin size(loop); // expect: 1

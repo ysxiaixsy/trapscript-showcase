@@ -1,0 +1,6 @@
+receipts(nil, nil);
+// nil means no limit, so nothing is cut
+motion mix(text) {
+  typeshi text + 1;
+}
+mix("abcdefghijklmnopqrstuvwxyz"); // expect runtime error: "abcdefghijklmnopqrstuvwxyz" + 1
