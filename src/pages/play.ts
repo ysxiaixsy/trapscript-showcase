@@ -1,7 +1,7 @@
 // The playground: example chips, the program window and input slip, the Ring it
 // up key, and the printed output. The interpreter only loads on the first run.
 
-import { EXIT, type Mode, type RunResult } from "../engine/types";
+import type { Mode, RunResult } from "../engine/types";
 import { h } from "../play/dom";
 import { Printout, type View } from "../play/printout";
 import { textareaEditor, type ProgramEditor } from "../play/program-editor";
@@ -86,16 +86,12 @@ async function ringUp(): Promise<void> {
   trayMessage("Printing…");
   try {
     const result = await run(source, stdin, "run");
-    if (result.exit === EXIT.unavailable) {
-      printout = null;
-      trayMessage(result.stderr.trim(), "tray-note");
-      return;
-    }
     printed = { source, input: stdin };
     printout = new Printout(title, result, (view) => void showView(view));
     tray.replaceChildren(printout.element);
     feed();
   } catch (e) {
+    // stopped, or the site couldn't run it (SiteError): a note from the site, not a printout
     printout = null;
     trayMessage(describeFailure(e), "tray-note");
   }

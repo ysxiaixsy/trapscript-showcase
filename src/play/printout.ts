@@ -212,6 +212,7 @@ export class Printout {
       this.stampSlot.replaceChildren(stamp(r.exit));
     } else {
       this.panel.replaceChildren(h("p", { class: "out-none" }, "Printing…"));
+      this.stampSlot.replaceChildren();
     }
   }
 
@@ -220,9 +221,11 @@ export class Printout {
     if (this.view === view) this.select(view);
   }
 
-  /** A view's run was cut short (stopped, or the worker failed). */
+  /** A view's run was cut short (stopped, or the site couldn't run it): a note from the site, with no stamp. */
   fail(view: View, message: string): void {
-    if (this.view === view) this.panel.replaceChildren(h("p", { class: "out-line out-err" }, message));
+    if (this.view !== view) return;
+    this.panel.replaceChildren(h("p", { class: "out-site" }, message));
+    this.stampSlot.replaceChildren();
   }
 }
 

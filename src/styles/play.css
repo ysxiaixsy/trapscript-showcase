@@ -446,6 +446,14 @@
   color: var(--ink-red);
   font-weight: 600;
 }
+/* the site speaking, not the program: a run it couldn't finish */
+.out-site {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 4px solid var(--ink-red);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
 .out-none {
   margin: 0;
   color: var(--ink-dim);

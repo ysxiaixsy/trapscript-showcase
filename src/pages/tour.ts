@@ -1,7 +1,7 @@
 // Tour enhancements: each lesson's Run it button re-runs its snippet live, and
 // the lesson index follows the scroll. The page reads fine without any of this.
 
-import { EXIT, exitMeaning, type RunResult } from "../engine/types";
+import { exitMeaning, type RunResult } from "../engine/types";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -34,7 +34,7 @@ function renderLive(box: HTMLElement, r: RunResult): void {
   box.dataset.live = "";
 }
 
-/** Keeps the recorded output and says why the live run didn't happen. */
+/** Keeps the recorded output and says why the live run didn't happen, as a note from the site. */
 function renderUnavailable(box: HTMLElement, message: string): void {
   box.querySelector(".result-note")?.remove();
   box.append(el("p", "result-note", message));
@@ -50,9 +50,9 @@ async function runLesson(button: HTMLButtonElement): Promise<void> {
   try {
     const engine = await import("../engine/client");
     const result = await engine.run({ source: code.textContent ?? "", input: "", mode: "run" });
-    if (result.exit === EXIT.unavailable) renderUnavailable(box, result.stderr.trim());
-    else renderLive(box, result);
+    renderLive(box, result);
   } catch (e) {
+    // the site couldn't run it (SiteError): keep the recorded output, with the reason under it
     renderUnavailable(box, e instanceof Error ? e.message : String(e));
   } finally {
     button.removeAttribute("aria-busy");

@@ -2,7 +2,7 @@
 // wasm, so the only way to stop a runaway program early is to terminate this
 // worker; client.ts does that and starts a new one.
 
-import { EXIT, type EnginePackage, type RunRequest, type RunResult, type WorkerReply, type WorkerRequest } from "./types";
+import type { EnginePackage, RunRequest, RunResult, SiteFailure, WorkerReply, WorkerRequest } from "./types";
 
 // The worker's global scope, typed by hand: the webworker lib clashes with DOM.
 const scope = self as unknown as {
@@ -20,30 +20,25 @@ function pickGlue(): (() => Promise<EnginePackage>) | null {
   return key ? glue[key] : null;
 }
 
-const failed = (stderr: string): RunResult => ({
-  stdout: "",
-  stderr,
-  exit: EXIT.unavailable,
-  gasUsed: null,
-  gasTank: null,
-  receipt: null,
-});
+let engine: Promise<EnginePackage | SiteFailure> | null = null;
 
-let engine: Promise<EnginePackage | string> | null = null;
-
-/** Loads the package once. Resolves to the package, or to the reason it failed. */
-function load(): Promise<EnginePackage | string> {
+/** Loads the package once. Resolves to the package, or to why it couldn't. */
+function load(): Promise<EnginePackage | SiteFailure> {
   engine ??= (async () => {
     const importGlue = pickGlue();
     if (!importGlue) {
-      return "The interpreter isn't built yet: build it with npm run wasm, then reload the page.";
+      return {
+        kind: "unavailable",
+        message: "The interpreter isn't built yet: build it with npm run wasm, then reload the page.",
+      };
     }
     try {
       const pkg = await importGlue();
       await pkg.default();
       return pkg;
     } catch (e) {
-      return `The interpreter couldn't be loaded: ${e instanceof Error ? e.message : String(e)}`;
+      const why = e instanceof Error ? e.message : String(e);
+      return { kind: "unavailable", message: `The interpreter couldn't be loaded: ${why}` };
     }
   })();
   return engine;
@@ -55,7 +50,7 @@ function reply(message: WorkerReply): void {
 
 async function handle(id: number, request: RunRequest): Promise<void> {
   const pkg = await load();
-  if (typeof pkg === "string") return reply({ id, result: failed(pkg) });
+  if ("kind" in pkg) return reply({ id, failure: pkg });
   try {
     const r = pkg.run(request.source, request.input, request.mode);
     // copy into a plain object: wasm-bindgen may hand back a class instance
@@ -69,12 +64,16 @@ async function handle(id: number, request: RunRequest): Promise<void> {
     };
     reply({ id, result });
   } catch (e) {
-    // a panic inside the wasm: report it, and let the client replace this worker
+    // the engine's own stack ran out (a RangeError), or the wasm trapped. either way the run's
+    // output is lost and this instance can't be trusted: the client replaces this worker
+    const stack = e instanceof RangeError;
     const why = e instanceof Error ? e.message : String(e);
     reply({
       id,
       fatal: true,
-      result: { ...failed(`The interpreter crashed: ${why}`), exit: EXIT.runtime },
+      failure: stack
+        ? { kind: "stack", message: "The browser ran out of stack before TrapScript's own limit; the run was stopped." }
+        : { kind: "crashed", message: `The interpreter crashed (${why}); the run was stopped.` },
     });
   }
 }
