@@ -1,0 +1,112 @@
+# Checks every push to main and every pull request: the interpreter against the course's
+# lab tests, the WebAssembly build against the native one, and the site build. A push to
+# main then publishes the site to GitHub Pages.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# a newer push to a pull request replaces its older run; runs on main always finish
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # the course's test runner, pinned to a release
+  HARNESS_URL: https://raw.githubusercontent.com/WhiteLicorice/cmsc-124-harness/v1.1/run_tests.py
+  WASM_PACK_VERSION: 0.15.1
+  # the site is served from https://ysxiaixsy.github.io/trapscript-showcase/
+  BASE_PATH: /trapscript-showcase/
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            interpreter -> target
+            web-wasm -> target
+
+      # a prebuilt binary; wasm-pack fetches wasm-bindgen and wasm-opt itself
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@${{ env.WASM_PACK_VERSION }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - run: npm ci
+
+      - name: Build the interpreter
+        working-directory: interpreter
+        run: |
+          chmod +x build.sh run
+          ./build.sh
+
+      - name: Run the lab tests
+        working-directory: interpreter
+        run: |
+          curl -sSL "$HARNESS_URL" -o run_tests.py
+          status=0
+          for lab in tests/lab0 tests/lab1 tests/lab2 tests/lab3 tests/lab4 tests/lab5; do
+            echo "== $lab"
+            python3 run_tests.py "$lab" || status=1
+          done
+          exit $status
+
+      # builds web-wasm/pkg, which the site build below reuses
+      - name: Compare the WebAssembly build with the native one
+        run: npm run parity
+
+      - name: Build the site
+        run: npm run build
+
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
