@@ -80,24 +80,55 @@ pub struct Outcome {
     pub gas_tank: Option<u64>,
 }
 
+// how far a session lets a program go before stopping it with an error of its own. the
+// parser and evaluator recurse on the stack the session runs on, and overflowing that stack
+// aborts the whole process, so a program is stopped well before it can
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limits {
+    // how much of the stack calls may fill before the next one is a stack overflow
+    pub call_stack_bytes: usize,
+    // the deepest a statement's tree may get, counting each enclosing block and each
+    // expression level. past it the source is rejected with a syntax error
+    pub max_nesting: usize,
+    // added after the number in that syntax error, to say whose limit it is: empty on the
+    // command line, " in the browser" for the site
+    pub nesting_note: &'static str,
+}
+
+impl Limits {
+    // the command line's limits for a stack of stack_bytes: calls may fill three quarters of
+    // it, and the quarter held back is for the last call's own body, which the parser limits
+    // to parser::MAX_NESTING levels
+    pub const fn for_stack(stack_bytes: usize) -> Self {
+        Self {
+            call_stack_bytes: stack_bytes / 4 * 3,
+            max_nesting: parser::MAX_NESTING,
+            nesting_note: "",
+        }
+    }
+}
+
 // one global scope that runs share, so a binding made by one run is there for the next: a
 // REPL line, in practice. a file gets a session of its own
 pub struct Session {
     environment: Environment,
-    // how much of the stack calls may fill before the next one is refused
-    call_stack_bytes: usize,
+    limits: Limits,
 }
 
 impl Session {
     // stack_bytes is the size of the stack the session runs on: STACK_BYTES for the command
     // line. every call runs on that stack, so a motion that never stops calling itself would
-    // otherwise overflow it and abort the process. calls may fill three quarters of it; the
-    // quarter held back is for the last call's own body, which the parser has already limited
-    // to MAX_NESTING levels
+    // otherwise overflow it and abort the process
     pub fn new(stack_bytes: usize) -> Self {
+        Self::with_limits(Limits::for_stack(stack_bytes))
+    }
+
+    // a session with limits of its own, for a host whose stack is not what the command line
+    // assumes: a browser, whose engine keeps a smaller stack beside the module's
+    pub fn with_limits(limits: Limits) -> Self {
         Self {
             environment: natives::globals(),
-            call_stack_bytes: stack_bytes / 4 * 3,
+            limits,
         }
     }
 
@@ -140,7 +171,12 @@ impl Session {
         }
 
         // reject the whole source before printing trees or evaluating expressions
-        let program = match Parser::new(scanned.tokens).parse() {
+        let mut parser = Parser::new(
+            scanned.tokens,
+            self.limits.max_nesting,
+            self.limits.nesting_note,
+        );
+        let program = match parser.parse() {
             Ok(program) => program,
             Err(errors) => {
                 for error in errors {
@@ -165,7 +201,7 @@ impl Session {
             &self.environment,
             output,
             input,
-            self.call_stack_bytes,
+            self.limits.call_stack_bytes,
             |value| sink.out(&value.to_string()),
         );
         let (exit_code, receipt) = match result {

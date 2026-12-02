@@ -3,12 +3,13 @@ use std::rc::Rc;
 use crate::ast::{Expr, FunctionDecl, Literal, Program, Stmt};
 use crate::tokens::{LiteralValue, Token, Tokentypes};
 
-// the deepest a statement's tree can get, counting each enclosing block and each expression
-// level. the parser, the evaluator, the printer, and dropping the tree all recurse once per
-// level, so this has to fit inside the stack a session runs on: STACK_BYTES on the command
-// line. past it the parser reports a syntax error, because overflowing the stack aborts the
-// process
-const MAX_NESTING: usize = 10_000;
+// the deepest a statement's tree can get on the command line, counting each enclosing block
+// and each expression level. the parser, the evaluator, the printer, and dropping the tree all
+// recurse once per level, so the limit has to fit inside the stack a session runs on:
+// STACK_BYTES on the command line. past it the parser reports a syntax error, because
+// overflowing the stack aborts the process. a host with a smaller stack sets a lower limit
+// through crate::Limits
+pub const MAX_NESTING: usize = 10_000;
 
 // a syntax error, already formatted with its line: [line 1] Error at ')': Expect expression.
 pub struct ParseError {
@@ -34,10 +35,15 @@ pub struct Parser {
     // every syntax error so far. a block records its own statements' errors here and keeps
     // going, so one mistake inside braces doesn't throw away the rest of the block
     errors: Vec<ParseError>,
+    // the deepest a statement's tree may get: MAX_NESTING on the command line
+    max_nesting: usize,
+    // added after the limit in a nesting error, to say whose limit it is. empty on the command
+    // line, so its messages stay as they were
+    nesting_note: &'static str,
 }
 
 impl Parser {
-    pub fn new(tokens: Vec<Token>) -> Parser {
+    pub fn new(tokens: Vec<Token>, max_nesting: usize, nesting_note: &'static str) -> Parser {
         Parser {
             tokens,
             current: 0,
@@ -46,6 +52,8 @@ impl Parser {
             function_depth: 0,
             loop_depth: 0,
             errors: Vec::new(),
+            max_nesting,
+            nesting_note,
         }
     }
 
@@ -351,8 +359,11 @@ impl Parser {
     // counts toward the nesting limit exactly as a block does
     fn block_statements(&mut self) -> Result<Vec<Stmt>, ParseError> {
         let brace = self.previous().clone();
-        if self.block_depth >= MAX_NESTING {
-            let message = format!("Blocks nested too deeply (limit is {MAX_NESTING} levels).");
+        if self.block_depth >= self.max_nesting {
+            let message = format!(
+                "Blocks nested too deeply (limit is {} levels{}).",
+                self.max_nesting, self.nesting_note
+            );
             let error = self.error(&brace, &message);
             // skip to this block's own closing brace without recursing, which is the point
             // of the limit, so its closers don't each come back as a stray '}' error
@@ -570,7 +581,7 @@ impl Parser {
         Ok(Expr::Literal(literal))
     }
 
-    // ----- nesting: keeps the tree's depth inside MAX_NESTING -----
+    // ----- nesting: keeps the tree's depth inside max_nesting -----
 
     // what a binary rule calls for each right operand. the loops never recurse on the left
     // spine, but each operator still sits on top of everything built so far, so 1 + 1 + 1 is a
@@ -600,8 +611,11 @@ impl Parser {
     }
 
     fn check_nesting(&self, token: &Token) -> Result<(), ParseError> {
-        if self.depth > MAX_NESTING {
-            let message = format!("Expression nested too deeply (limit is {MAX_NESTING} levels).");
+        if self.depth > self.max_nesting {
+            let message = format!(
+                "Expression nested too deeply (limit is {} levels{}).",
+                self.max_nesting, self.nesting_note
+            );
             return Err(self.error(token, &message));
         }
         Ok(())
