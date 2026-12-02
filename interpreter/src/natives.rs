@@ -1,4 +1,3 @@
-use std::io;
 use std::rc::Rc;
 
 use crate::environment::Environment;
@@ -44,12 +43,12 @@ pub fn globals() -> Environment {
     environment
 }
 
-// spill(): the next line of standard input as a string, without its line ending, or nil once
+// spill(): the next line of input as a string, without its line ending, or nil once
 // the input has run out. an empty line is the empty string, which is truthy, so
 // `spin (line = spill())` reads to the end of the input and stops there
-fn spill(_runtime: &mut Runtime, _arguments: &[Value]) -> Result<Value, String> {
+fn spill(runtime: &mut Runtime, _arguments: &[Value]) -> Result<Value, String> {
     let mut line = String::new();
-    match io::stdin().read_line(&mut line) {
+    match runtime.input.read_line(&mut line) {
         Ok(0) => Ok(Value::Nil),
         Ok(_) => {
             // only the line ending goes: spaces at either end may be meant

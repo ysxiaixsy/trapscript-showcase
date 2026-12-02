@@ -15,6 +15,8 @@ mod tokenizer;
 mod tokens;
 mod value;
 
+use std::io::BufRead;
+
 use environment::Environment;
 use parser::Parser;
 use tokenizer::tokenizer;
@@ -90,8 +92,15 @@ impl Session {
         }
     }
 
-    // files and REPL lines share the same scan, parse, and evaluation path
-    pub fn run(&self, source: &str, mode: Mode, sink: &mut dyn Sink) -> Ending {
+    // files and REPL lines share the same scan, parse, and evaluation path. spill reads its
+    // lines from input one at a time, as the program asks for them
+    pub fn run(
+        &self,
+        source: &str,
+        mode: Mode,
+        sink: &mut dyn Sink,
+        input: &mut dyn BufRead,
+    ) -> Ending {
         let ending = |exit_code| Ending {
             exit_code,
             receipt: None,
@@ -140,7 +149,7 @@ impl Session {
             // token mode has already returned, before parsing
             Mode::Tokens => unreachable!(),
         };
-        let result = evaluator::evaluate(&program, &self.environment, output, |value| {
+        let result = evaluator::evaluate(&program, &self.environment, output, input, |value| {
             sink.out(&value.to_string())
         });
         match result {
@@ -155,10 +164,11 @@ impl Session {
         }
     }
 
-    // runs a source and gathers what it wrote, for a host with no terminal of its own
-    pub fn collect(&self, source: &str, mode: Mode) -> Outcome {
+    // runs a source and gathers what it wrote, for a host with no terminal of its own. spill
+    // reads the lines of input, and nil once they run out
+    pub fn collect(&self, source: &str, input: &str, mode: Mode) -> Outcome {
         let mut written = Collected::default();
-        let ending = self.run(source, mode, &mut written);
+        let ending = self.run(source, mode, &mut written, &mut input.as_bytes());
         Outcome {
             stdout: written.stdout,
             stderr: written.stderr,
@@ -169,8 +179,8 @@ impl Session {
 }
 
 // runs a source in a fresh session and gathers what it wrote
-pub fn run_collect(source: &str, mode: Mode) -> Outcome {
-    Session::new().collect(source, mode)
+pub fn run_collect(source: &str, input: &str, mode: Mode) -> Outcome {
+    Session::new().collect(source, input, mode)
 }
 
 // a sink that keeps each message, with the line ending println! would have added

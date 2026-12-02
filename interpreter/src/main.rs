@@ -69,7 +69,10 @@ fn run_cli() -> ExitCode {
     if let Some(path) = path {
         match fs::read_to_string(&path) {
             Ok(source) => {
-                ExitCode::from(Session::new().run(&source, mode, &mut Terminal).exit_code)
+                // spill reads standard input a line at a time, as the program asks for it
+                let mut input = io::stdin().lock();
+                let ending = Session::new().run(&source, mode, &mut Terminal, &mut input);
+                ExitCode::from(ending.exit_code)
             }
             Err(error) => {
                 eprintln!(
@@ -105,7 +108,8 @@ fn repl(mode: Mode) {
             Ok(0) => break,
             Ok(_) => {
                 // Trim only the line ending; spaces may belong to a string.
-                session.run(line.trim_end_matches(['\r', '\n']), mode, &mut Terminal);
+                let line = line.trim_end_matches(['\r', '\n']);
+                session.run(line, mode, &mut Terminal, &mut io::stdin().lock());
             }
             Err(error) => {
                 eprintln!("Error: Failed to read input: {error}");

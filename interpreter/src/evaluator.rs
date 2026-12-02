@@ -1,3 +1,4 @@
+use std::io::BufRead;
 use std::rc::Rc;
 
 use crate::ast::{Expr, Literal, Program, Stmt};
@@ -42,13 +43,14 @@ pub fn evaluate(
     program: &Program,
     environment: &Environment,
     output: Output,
+    input: &mut dyn BufRead,
     mut emit: impl FnMut(Value),
 ) -> Result<(), RuntimeError> {
     let mut interpreter = Interpreter {
         output,
         emit: &mut emit,
         stack_base: stack_address(),
-        runtime: Runtime::new(),
+        runtime: Runtime::new(input),
         line: 1,
     };
     // the parser rejects a typeshi outside a motion, so nothing at the top level can return.
@@ -77,7 +79,7 @@ struct Interpreter<'a> {
     // where the host stack stood when the run began. calls measure their depth from here
     stack_base: usize,
     // what natives can read and change about the run in progress
-    runtime: Runtime,
+    runtime: Runtime<'a>,
     // the line the step being charged belongs to: the statement being run, the spin whose
     // condition is being checked, or the call being made. an empty tank is reported here
     line: usize,
