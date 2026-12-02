@@ -6,9 +6,13 @@
 // and the exit code must match byte for byte. hustle.trap reads examples/orders.txt as its
 // input; everything else gets an empty one.
 //
-// The module's own stack is 32 MB (web-wasm/src/stack.rs), and the JavaScript engine's stack
-// grows about as fast beside it. Node's default engine stack is under 1 MB, so the module runs
-// in workers with a bigger one: otherwise the deepest tests would end in a RangeError.
+// The module carries the browser's limits (LIMITS in web-wasm/src/lib.rs): calls stop at
+// 544 KB of the module's stack, about 425 deep, and nesting at 200 levels, where the command
+// line allows 256 MB and 10,000. The few tests that go past those are listed in BROWSER_LIMITS
+// below. Each must end with the browser's own error instead, and nothing else may differ.
+//
+// The module runs in workers whose engine stack is about as small as a browser's, so a test
+// that would overflow it in a page, instead of stopping at those limits, fails here too.
 //
 // Usage: npm run parity      (builds both, then runs this)
 
@@ -24,8 +28,39 @@ const INTERPRETER = join(ROOT, "interpreter");
 const PKG = join(ROOT, "web-wasm", "pkg");
 const NATIVE = join(INTERPRETER, "target", "release",
   process.platform === "win32" ? "cmsc-124-rust.exe" : "cmsc-124-rust");
-const ENGINE_STACK_MB = 64;
+// a browser worker's engine stack is about 1 MB
+const ENGINE_STACK_MB = 1;
 const WORKERS = Math.max(2, Math.min(8, availableParallelism() - 1));
+
+// the tests that go past the browser's limits, with why. "nesting" ones must be rejected with
+// the parser's browser-limit error and print nothing; "calls" ones must print what the native
+// run printed up to that point, then stop with a stack overflow
+const NESTING = "nests deeper than the browser's 200 levels";
+const NESTING_ERROR = "checks the error past 10,000 levels, which the browser gives at 200";
+const BROWSER_LIMITS = {
+  "tests/lab3/errors/syntax/nesting_comparison_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_equality_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_factor_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_grows_through_group.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_parens_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_right_operand_counts.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_term_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/errors/syntax/nesting_unary_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab3/nesting/chain_at_limit.trap": ["nesting", NESTING],
+  "tests/lab3/nesting/limit_is_per_statement.trap": ["nesting", NESTING],
+  "tests/lab3/nesting/parens_at_limit.trap": ["nesting", NESTING],
+  "tests/lab3/nesting/siblings_do_not_add_up.trap": ["nesting", NESTING],
+  "tests/lab3/nesting/unary_at_limit.trap": ["nesting", NESTING],
+  "tests/lab4/assignment/chain_at_limit.trap": ["nesting", NESTING],
+  "tests/lab4/errors/syntax/nesting_assignment_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab4/errors/syntax/nesting_blocks_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab4/scopes/blocks_at_limit.trap": ["nesting", NESTING],
+  "tests/lab5/errors/syntax/nesting_call_arguments_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab5/errors/syntax/nesting_call_chain_over_limit.trap": ["nesting", NESTING_ERROR],
+  "tests/lab5/functions/recursion.trap": ["calls", "recurses 10,000 calls deep, past the browser's call limit"],
+  "tests/lab5/nesting/call_arguments_at_limit.trap": ["nesting", NESTING],
+  "tests/lab5/nesting/call_chain_at_limit.trap": ["nesting", NESTING],
+};
 
 // the mode for each flag a manifest can pass to ./run
 const MODES = { "": "run", "--eval": "eval", "--tokenize": "tokens", "--parse": "tree" };
@@ -42,6 +77,7 @@ async function main() {
   const pool = Array.from({ length: WORKERS }, () => new Pool());
   let next = 0;
   const failures = [];
+  const expected = [];
   const counts = {};
 
   async function lane(wasm) {
@@ -49,19 +85,28 @@ async function main() {
       const item = cases[next++];
       const [native, web] = await Promise.all([runNative(item), wasm.run(item)]);
       counts[item.group] = (counts[item.group] ?? 0) + 1;
-      const problems = compare(native, web);
+      const limit = BROWSER_LIMITS[item.file];
+      const problems = limit ? stopsAtLimit(limit[0], native, web) : compare(native, web);
       if (problems.length > 0) failures.push({ item, problems });
+      else if (limit) expected.push({ item, why: limit[1] });
     }
   }
   await Promise.all(pool.map(lane));
   pool.forEach((wasm) => wasm.close());
 
+  const missing = Object.keys(BROWSER_LIMITS).filter((file) => !cases.some((item) => item.file === file));
+  for (const file of missing) failures.push({ item: { file, mode: "listed" }, problems: ["listed in BROWSER_LIMITS, but there is no such test"] });
+
+  expected.sort((a, b) => a.item.file.localeCompare(b.item.file));
+  console.log(`Expected differences, from the browser's limits (${expected.length}):`);
+  for (const { item, why } of expected) console.log(`  ${item.file}: ${why}`);
   for (const { item, problems } of failures) {
     console.log(`DIFFERS ${item.file} (${item.mode})`);
     for (const problem of problems) console.log(`  ${problem}`);
   }
   const summary = Object.entries(counts).sort().map(([group, n]) => `${group} ${n}`).join(", ");
-  console.log(`${cases.length - failures.length}/${cases.length} files match (${summary})`);
+  const same = cases.length - failures.length - expected.length;
+  console.log(`${same}/${cases.length} files match, ${expected.length} stop at the browser's limits as expected (${summary})`);
   process.exit(failures.length === 0 ? 0 : 1);
 }
 
@@ -117,6 +162,32 @@ function compare(native, web) {
       const at = firstDifference(native[stream], ours);
       const show = (bytes) => JSON.stringify(bytes.subarray(Math.max(0, at - 20), at + 40).toString("utf8"));
       problems.push(`${stream} differs at byte ${at}: native ${show(native[stream])}, wasm ${show(ours)}`);
+    }
+  }
+  return problems;
+}
+
+// a test past the browser's limits: the wasm run must end with the browser's own error, after
+// printing what the native run printed up to there. one that matches outright is a problem too,
+// so the list never keeps a test that no longer needs to be on it
+function stopsAtLimit(kind, native, web) {
+  if (web.trap) return [`wasm threw: ${web.trap}`];
+  if (compare(native, web).length === 0) return ["listed in BROWSER_LIMITS, but matches the native run"];
+  const stdout = Buffer.from(web.stdout, "utf8");
+  const problems = [];
+  if (kind === "nesting") {
+    if (web.exit !== 65) problems.push(`exit: expected 65, wasm ${web.exit}`);
+    if (stdout.length > 0) problems.push(`stdout: expected nothing, wasm ${JSON.stringify(web.stdout.slice(0, 60))}`);
+    if (!/nested too deeply \(limit is \d+ levels in the browser\)\.\n/.test(web.stderr)) {
+      problems.push(`stderr: expected the browser's nesting error, wasm ${JSON.stringify(web.stderr.slice(0, 120))}`);
+    }
+  } else {
+    if (web.exit !== 70) problems.push(`exit: expected 70, wasm ${web.exit}`);
+    if (!native.stdout.subarray(0, stdout.length).equals(stdout)) {
+      problems.push(`stdout: expected the start of the native output, wasm differs at byte ${firstDifference(native.stdout, stdout)}`);
+    }
+    if (!/^\[line \d+\] Runtime error: Stack overflow\.\n$/.test(web.stderr)) {
+      problems.push(`stderr: expected a stack overflow, wasm ${JSON.stringify(web.stderr.slice(0, 120))}`);
     }
   }
   return problems;
