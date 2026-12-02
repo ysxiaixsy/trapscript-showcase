@@ -1,0 +1,6 @@
+// a loop that forgot to change its condition ends with an error instead of hanging
+gas(20);
+hold i = 0;
+spin (i < 10) {
+  i + 1;
+} // expect runtime error: Out of gas (20 steps).

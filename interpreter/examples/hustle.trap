@@ -1,0 +1,234 @@
+// hustle.trap: one day at a sneaker stall, run from a file of orders.
+//
+//   ./run examples/hustle.trap < examples/orders.txt
+//
+// every line of input is one order: `restock <item> <count>`, `sell <item> <count>`, or
+// `close`. the stall keeps its books in stashes, refuses anything it can't honestly do and
+// says why, and runs every sale as a deal, so a sale that breaks halfway leaves no trace.
+// at the end of the day it prints the take, the best seller, what's left, and how much gas
+// the whole day cost.
+//
+// expected output with examples/orders.txt:
+//   the plug is open
+//   restocked 10 drip (10 in stock)
+//   restocked 4 fits (4 in stock)
+//   sold 3 drip for 450
+//   sold 2 fits for 240
+//   refused: only 7 drip left, asked for 9
+//   refused: we don't sell ice
+//   refused: two isn't a number
+//   new item: chains, no price yet
+//   restocked 5 chains (5 in stock)
+//   fell through, nothing changed: sell chains 2
+//   refused: whole numbers only, not 1.5
+//   restocked 2 kicks (2 in stock)
+//   sold 1 kicks for 300
+//   refused: max 10 per order
+//   sold 4 drip for 600
+//   refused: we don't do refund here
+//   closing up early
+//   ---
+//   take: 1590
+//   best seller: drip (7 sold)
+//   stock left: drip 3, fits 2, kicks 1, chains 5
+//   orders refused: 6
+//   gas spent: 3147 steps
+
+// the day runs on a tank it sets for itself, so what it cost doesn't depend on the default
+locked tank = 1000000;
+gas(tank);
+
+locked stall = "the plug";
+locked limit = 10;
+
+// the catalog. one item is the same position in all four stashes: TrapScript has no records,
+// so an item's name, price, stock, and sales are kept side by side and moved together
+hold items = stash();
+hold prices = stash();
+hold stock = stash();
+hold sold = stash();
+
+motion carry(name, price) {
+  stack(items, name);
+  stack(prices, price);
+  stack(stock, 0);
+  stack(sold, 0);
+}
+
+carry("drip", 150);
+carry("fits", 120);
+carry("kicks", 300);
+
+// the till is a closure: its cash lives in make_till's scope, and only ring can reach it.
+// ring(0) reads the total without changing it
+motion make_till() {
+  hold cash = 0;
+  motion ring(amount) {
+    cash = cash + amount;
+    typeshi cash;
+  }
+  typeshi ring;
+}
+hold till = make_till();
+
+hold refused = 0;
+
+motion refuse(why) {
+  refused = refused + 1;
+  spittin "refused: " + why;
+}
+
+// the position of an item in the catalog, or nil. pause stops the search at the first match
+motion find(name) {
+  hold i = 0;
+  hold at = nil;
+  spin (i < size(items)) {
+    ong (grab(items, i) == name) {
+      at = i;
+      pause;
+    }
+    i = i + 1;
+  }
+  typeshi at;
+}
+
+// splits an order into its words. there is no split native, so this walks the line one
+// character at a time with slice
+motion words(line) {
+  hold found = stash();
+  hold current = "";
+  hold i = 0;
+  spin (i < size(line)) {
+    hold ch = slice(line, i, i + 1);
+    ong (ch == " ") {
+      ong (current != "") {
+        stack(found, current);
+      }
+      current = "";
+    } nah {
+      current = current + ch;
+    }
+    i = i + 1;
+  }
+  ong (current != "") {
+    stack(found, current);
+  }
+  typeshi found;
+}
+
+// a count from an order: a whole number from 1 to the limit, or nil once the order has been
+// refused with the reason. digits answers nil for anything that isn't a number
+motion count_of(word) {
+  hold n = digits(word);
+  ong (n == nil) {
+    refuse(word + " isn't a number");
+  } wait (has(word, ".")) {
+    refuse("whole numbers only, not " + word);
+  } wait (n < 1) {
+    refuse("counts start at 1");
+  } wait (n > limit) {
+    refuse("max " + sayit(limit) + " per order");
+  } nah {
+    typeshi n;
+  }
+  typeshi nil;
+}
+
+motion restock(name, word) {
+  hold n = count_of(word);
+  ong (n == nil) {
+    typeshi;
+  }
+  hold at = find(name);
+  ong (at == nil) {
+    // a new item joins the catalog without a price until someone sets one
+    carry(name, nil);
+    at = size(items) - 1;
+    spittin "new item: " + name + ", no price yet";
+  }
+  put(stock, at, grab(stock, at) + n);
+  spittin "restocked " + sayit(n) + " " + name + " (" + sayit(grab(stock, at)) + " in stock)";
+}
+
+// a sale changes three things: the stock, the sales count, and the till. it runs as a deal,
+// so if anything fails partway (an item with no price yet, say) all three go back, and the
+// stall never hands over goods it wasn't paid for
+motion sell(name, word, line) {
+  hold at = find(name);
+  ong (at == nil) {
+    refuse("we don't sell " + name);
+    typeshi;
+  }
+  hold n = count_of(word);
+  ong (n == nil) {
+    typeshi;
+  }
+  hold have = grab(stock, at);
+  ong (have < n) {
+    refuse("only " + sayit(have) + " " + name + " left, asked for " + sayit(n));
+    typeshi;
+  }
+  deal {
+    put(stock, at, have - n);
+    put(sold, at, grab(sold, at) + n);
+    hold paid = grab(prices, at) * n;
+    till(paid);
+    spittin "sold " + sayit(n) + " " + name + " for " + sayit(paid);
+  } nah {
+    spittin "fell through, nothing changed: " + line;
+  }
+}
+
+// the day: one order per line until the input runs out or the stall closes
+spittin stall + " is open";
+hold line;
+spin (line = spill()) {
+  hold parts = words(line);
+  ong (size(parts) == 0) {
+    // a blank line is not an order
+  } wait (grab(parts, 0) == "close") {
+    spittin "closing up early";
+    pause;
+  } wait (size(parts) != 3) {
+    refuse("can't read the order " + line);
+  } wait (grab(parts, 0) == "restock") {
+    restock(grab(parts, 1), grab(parts, 2));
+  } wait (grab(parts, 0) == "sell") {
+    sell(grab(parts, 1), grab(parts, 2), line);
+  } nah {
+    refuse("we don't do " + grab(parts, 0) + " here");
+  }
+}
+
+// the books
+spittin "---";
+spittin "take: " + sayit(till(0));
+
+hold best = 0;
+hold i = 1;
+spin (i < size(items)) {
+  ong (grab(sold, i) > grab(sold, best)) {
+    best = i;
+  }
+  i = i + 1;
+}
+ong (grab(sold, best) == 0) {
+  spittin "best seller: nothing sold";
+} nah {
+  spittin "best seller: " + grab(items, best) + " (" + sayit(grab(sold, best)) + " sold)";
+}
+
+hold left = "";
+i = 0;
+spin (i < size(items)) {
+  ong (i > 0) {
+    left = left + ", ";
+  }
+  left = left + grab(items, i) + " " + sayit(grab(stock, i));
+  i = i + 1;
+}
+spittin "stock left: " + left;
+spittin "orders refused: " + sayit(refused);
+
+// the day's cost is what's gone from the tank it set at the top
+spittin "gas spent: " + sayit(tank - gas_left()) + " steps";

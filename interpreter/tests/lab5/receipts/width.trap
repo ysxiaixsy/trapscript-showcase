@@ -1,0 +1,12 @@
+receipts(5, 8);
+// width caps how much of each value is shown, and says how much was left out
+hold bag = stash();
+hold i = 0;
+spin (i < 40) {
+  stack(bag, i);
+  i = i + 1;
+}
+motion mix(text, items) {
+  typeshi text + items;
+}
+mix("abcdefghijklmnopqrstuvwxyz", bag); // expect runtime error: "abcdefgh…" (26 characters) + [0, 1, 2, 3, … 36 more]

@@ -1,0 +1,5 @@
+// gas is set once. a loop that set it on every pass would refill its own tank forever, so
+// the second pass is an error naming the line of the first
+spin (nocap) {
+  gas(1000); // expect runtime error: Gas was already set on line 4.
+}

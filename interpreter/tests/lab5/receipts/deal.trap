@@ -1,0 +1,11 @@
+receipts(5, 40);
+// a deal with no fallback that was run back is a place in the trail
+hold w = 1;
+motion pay() {
+  deal {
+    w = 2;
+    typeshi 1 / 0;
+  }
+}
+pay(); // expect runtime error: in deal at line 5, run back
+// expect runtime error: in pay(), called from line 10

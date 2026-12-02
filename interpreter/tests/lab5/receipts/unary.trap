@@ -1,0 +1,2 @@
+receipts(5, 40);
+-"text"; // expect runtime error: -"text"

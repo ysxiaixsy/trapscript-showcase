@@ -2,3 +2,5 @@ node_modules/
 dist/
 target/
 web-wasm/pkg/
+interpreter/run_tests.py
+interpreter/target/

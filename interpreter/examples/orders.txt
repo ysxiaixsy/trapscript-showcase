@@ -1,0 +1,17 @@
+restock drip 10
+restock fits 4
+sell drip 3
+sell fits 2
+sell drip 9
+sell ice 1
+sell fits two
+restock chains 5
+sell chains 2
+sell drip 1.5
+restock kicks 2
+sell kicks 1
+sell kicks 12
+sell drip 4
+refund drip 1
+close
+sell kicks 1

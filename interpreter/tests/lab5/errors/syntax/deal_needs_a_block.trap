@@ -1,0 +1,3 @@
+// a deal is a group of changes, so it takes a block
+hold x = 1;
+deal x = 2; // expect error: Expect '{' after deal.

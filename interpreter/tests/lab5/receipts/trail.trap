@@ -1,0 +1,15 @@
+receipts(5, 40);
+// a receipt shows the failed operation with its values, then each motion the error left,
+// innermost first, with what it was given and the line it was called from
+motion split_bill(total, count) {
+  typeshi total / count;
+}
+motion settle() {
+  hold guests = 0;
+  typeshi split_bill(90, guests);
+}
+settle(); // expect runtime error: Division by zero.
+// expect runtime error: receipt:
+// expect runtime error: 90 / 0
+// expect runtime error: in split_bill(total = 90, count = 0), called from line 9
+// expect runtime error: in settle(), called from line 11

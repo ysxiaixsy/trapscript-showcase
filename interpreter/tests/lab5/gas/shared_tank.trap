@@ -1,0 +1,32 @@
+// the whole program shares one tank. loops one after another draw from it in turn, and the
+// second starts with what the first left. a spittin of gas_left() spends its own two steps
+// before the tank is read
+gas(1000);
+hold i = 0;
+// the spin (1), eleven condition checks (11), and ten passes of a one-statement block (20)
+spin (i < 10) {
+  i = i + 1;
+}
+spittin gas_left(); // expect: 965
+hold j = 0;
+spin (j < 10) {
+  j = j + 1;
+}
+spittin gas_left(); // expect: 930
+// a nested loop's inner passes come out of the same tank, so nesting multiplies the cost:
+// each outer pass pays for a whole inner loop (11 steps) plus its own three statements
+hold a = 0;
+spin (a < 3) {
+  hold b = 0;
+  spin (b < 3) {
+    b = b + 1;
+  }
+  a = a + 1;
+}
+spittin gas_left(); // expect: 880
+// calls draw from it too: the declaration, the statement, the call, and the typeshi inside
+motion twice(n) {
+  typeshi n * 2;
+}
+spittin twice(4); // expect: 8
+spittin gas_left(); // expect: 874

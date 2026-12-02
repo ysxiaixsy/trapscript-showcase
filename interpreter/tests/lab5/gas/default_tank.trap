@@ -1,0 +1,3 @@
+// a program that never mentions gas runs on the default tank of 20,000,000 steps. this
+// statement and its call have used two of them
+spittin gas_left(); // expect: 19999998

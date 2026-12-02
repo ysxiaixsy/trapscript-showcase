@@ -1,0 +1,10 @@
+// gas used inside a failed deal isn't given back, so an endless deal can't run its fallback
+gas(200);
+hold i = 0;
+deal {
+  spin (nocap) {
+    i = i + 1;
+  }
+} nah {
+  spittin "never printed";
+} // expect runtime error: Out of gas (200 steps).

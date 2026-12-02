@@ -1,0 +1,8 @@
+receipts(5, 40);
+// a spin the error broke out of is a place in the trail too, which is where gas went
+gas(30);
+hold i = 0;
+spin (nocap) {
+  i = i + 1;
+} // expect runtime error: Out of gas (30 steps).
+// expect runtime error: in spin at line 5

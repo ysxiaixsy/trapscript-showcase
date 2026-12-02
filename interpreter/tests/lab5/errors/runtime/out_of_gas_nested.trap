@@ -1,0 +1,10 @@
+// the inner loop's passes come out of the one tank, so nesting multiplies the cost
+gas(100);
+hold a = 0;
+spin (a < 10) {
+  hold b = 0;
+  spin (b < 10) {
+    b = b + 1;
+  }
+  a = a + 1;
+} // expect runtime error: Out of gas (100 steps).

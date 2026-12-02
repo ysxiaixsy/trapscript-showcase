@@ -1,0 +1,5 @@
+receipts(5, 40);
+// a failed native call shows the call and its arguments
+hold scores = stash();
+stack(scores, 10);
+grab(scores, 5); // expect runtime error: grab([10], 5)

@@ -1,0 +1,2 @@
+// with no gas(...) at all, the default tank still ends a loop that never would
+spin (nocap) {} // expect runtime error: Out of gas (20000000 steps).

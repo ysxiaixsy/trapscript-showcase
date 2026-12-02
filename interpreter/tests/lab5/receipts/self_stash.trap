@@ -1,0 +1,6 @@
+receipts(5, 40);
+// a stash that holds itself shows [...] there instead of printing forever
+hold loop = stash();
+stack(loop, 1);
+stack(loop, loop);
+grab(loop, 7); // expect runtime error: grab([1, [...]], 7)
