@@ -174,7 +174,7 @@ motion sell(name, word, line) {
     hold paid = grab(prices, at) * n;
     till(paid);
     spittin "sold " + sayit(n) + " " + name + " for " + sayit(paid);
-  } nah {
+  } we out {
     spittin "fell through, nothing changed: " + line;
   }
 }

@@ -1,2 +1,2 @@
 hold x = 1;
-deal { x = 2; } nah spittin x; // expect error: Expect '{' after nah.
+deal { x = 2; } we out spittin x; // expect error: Expect '{' after we out.

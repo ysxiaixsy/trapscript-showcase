@@ -11,8 +11,14 @@ Token {
     line: 1,
 }
 Token {
-    token_type: Nah,
-    lexeme: "nah",
+    token_type: Identifier,
+    lexeme: "we",
+    literal: None,
+    line: 1,
+}
+Token {
+    token_type: Identifier,
+    lexeme: "out",
     literal: None,
     line: 1,
 }

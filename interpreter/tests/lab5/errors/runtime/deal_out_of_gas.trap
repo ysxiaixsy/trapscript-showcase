@@ -5,6 +5,6 @@ deal {
   spin (nocap) {
     i = i + 1;
   }
-} nah {
+} we out {
   spittin "never printed";
 } // expect runtime error: Out of gas (200 steps).

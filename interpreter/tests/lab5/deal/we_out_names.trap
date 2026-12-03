@@ -1,0 +1,16 @@
+// we and out are ordinary names. only the two together, right after a deal's block, are its
+// fallback, so a statement that starts with either one still follows a deal as usual
+hold we = 1;
+hold out = 2;
+deal {
+  we = 3;
+}
+we = we + 1;
+spittin we; // expect: 4
+deal {
+  out = 5;
+}
+out = out + 1;
+spittin out; // expect: 6
+// and the pair still means the fallback, with no other spacing needed
+deal { we = 1 / 0; } we out { spittin we; } // expect: 4

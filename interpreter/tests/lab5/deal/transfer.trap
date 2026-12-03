@@ -5,7 +5,7 @@ hold savings = 0;
 deal {
   wallet = wallet - 50;
   savings = savings + 50 / 0;
-} nah {
+} we out {
   spittin "transfer failed, nothing changed"; // expect: transfer failed, nothing changed
 }
 spittin wallet; // expect: 100
@@ -14,7 +14,7 @@ spittin savings; // expect: 0
 deal {
   wallet = wallet - 50;
   savings = savings + 50;
-} nah {
+} we out {
   spittin "never printed";
 }
 spittin wallet; // expect: 50

@@ -3,7 +3,7 @@ hold savings = 0;
 deal {
   wallet = wallet - 50;
   savings = savings + 50 / 0;
-} nah {
+} we out {
   spittin "transfer failed, nothing changed";
 }
 spittin wallet;
