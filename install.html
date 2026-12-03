@@ -88,7 +88,11 @@ mkdir -p ~/.local/bin &amp;&amp; mv trapscript-linux-x64 ~/.local/bin/trapscript
       <div class="os">
         <h3>Check it</h3>
         <div class="os-body">
-          <p>Open a <strong>new</strong> terminal and start the REPL, then type a line of TrapScript:</p>
+          <p>Open a <strong>new</strong> terminal and check it's there:</p>
+          <pre class="snippet term">trapscript --version
+TrapScript 0.1.0</pre>
+          <p class="aside">That's the language's version, from the interpreter. A release of the tools can repackage the same version of the language, so its number (v0.1.1, &hellip;) can be ahead of it.</p>
+          <p>Then start the REPL and type a line of TrapScript:</p>
           <pre class="snippet term">trapscript
 &gt; spittin "hello";
 hello</pre>
