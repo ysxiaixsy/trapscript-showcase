@@ -173,6 +173,16 @@ textarea {
   border-bottom-color: var(--hot);
 }
 
+/* five links don't fit beside the logo on a phone */
+@media (max-width: 480px) {
+  .top nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 0.9rem;
+    font-size: 0.95rem;
+  }
+}
+
 /* ---------- footer ---------- */
 
 .foot {

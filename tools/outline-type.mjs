@@ -49,6 +49,12 @@ const STRINGS = {
   "the-stash": "the stash",
   "keywords": "keywords",
   "the-words": "the words",
+  install: "install",
+  "set-it-up": "set it up",
+  "the-extension": "the extension",
+  "first-program": "first program",
+  uninstall: "uninstall",
+  "known-gaps": "known gaps",
 };
 
 function loadFont(file) {

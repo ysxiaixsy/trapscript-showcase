@@ -229,5 +229,71 @@
       "w": 357.3,
       "h": 88.5
     }
+  },
+  "install": {
+    "text": "install",
+    "pricedown": {
+      "w": 311.1,
+      "h": 66.5
+    },
+    "diploma": {
+      "w": 230.2,
+      "h": 75.1
+    }
+  },
+  "set-it-up": {
+    "text": "set it up",
+    "pricedown": {
+      "w": 385.2,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 293.6,
+      "h": 90.2
+    }
+  },
+  "the-extension": {
+    "text": "the extension",
+    "pricedown": {
+      "w": 622,
+      "h": 83.1
+    },
+    "diploma": {
+      "w": 472,
+      "h": 88.5
+    }
+  },
+  "first-program": {
+    "text": "first program",
+    "pricedown": {
+      "w": 635.7,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 493.3,
+      "h": 90.8
+    }
+  },
+  "uninstall": {
+    "text": "uninstall",
+    "pricedown": {
+      "w": 414.7,
+      "h": 66.5
+    },
+    "diploma": {
+      "w": 323,
+      "h": 75.1
+    }
+  },
+  "known-gaps": {
+    "text": "known gaps",
+    "pricedown": {
+      "w": 517.2,
+      "h": 87.2
+    },
+    "diploma": {
+      "w": 439.6,
+      "h": 91.6
+    }
   }
 }

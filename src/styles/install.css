@@ -1,0 +1,270 @@
+/* Install: four downloads pinned up like tickets, then the README's three steps
+   in the tour's lesson style. install.ts lifts the download for this computer
+   to the front and makes it the loud one; without it the four sit side by side. */
+
+@import "./tour.css";
+
+.install {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 4rem;
+}
+.install-head {
+  padding: 2rem 0 2.5rem;
+}
+.install-head p {
+  max-width: 52ch;
+  margin: 1.2rem 0 0;
+  font-size: 1.2rem;
+  color: var(--mute);
+}
+.install-head code,
+.install p code,
+.install li code,
+.install dd code {
+  font-size: 0.92em;
+  color: var(--pop);
+}
+
+/* ---------- downloads ---------- */
+
+.downloads {
+  padding-bottom: 3.5rem;
+}
+.dl-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.4rem 1.3rem 1.3rem;
+  background: var(--panel);
+  border: 3px solid var(--line);
+}
+.dl h3 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.dl p {
+  margin: 0;
+  flex: 1;
+  color: var(--mute);
+}
+.dl-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 3px solid var(--fg);
+  font-weight: 900;
+  font-size: 1.15rem;
+  text-decoration: none;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.dl .dl-btn code {
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.dl-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--hot);
+}
+.dl-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--hot);
+}
+
+/* the one for this computer: an acid ticket slapped on top */
+.dl[data-suggested] {
+  background: var(--acid);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 8px 8px 0 var(--hot);
+  transform: rotate(-1.5deg);
+}
+.dl[data-suggested] p {
+  color: var(--ink);
+}
+.dl[data-suggested] code {
+  color: var(--ink);
+}
+.dl[data-suggested] .dl-btn {
+  background: var(--ink);
+  color: var(--acid);
+  border-color: var(--ink);
+}
+.dl[data-suggested] .dl-btn code {
+  color: var(--acid);
+}
+.dl[data-suggested] .dl-pick {
+  position: absolute;
+  top: -1rem;
+  right: 0.8rem;
+  flex: none;
+  padding: 0.25rem 0.6rem;
+  background: var(--hot);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 800;
+  font-size: 0.9rem;
+  transform: rotate(4deg);
+}
+.dl-more {
+  margin: 1.6rem 0 0;
+  color: var(--mute);
+}
+.dl-more a {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* ---------- the three steps, and what follows them ---------- */
+
+.step {
+  padding: 3rem 0 3.5rem;
+  border-top: 2px solid var(--line);
+  scroll-margin-top: 1rem;
+}
+.step > .ty-lesson {
+  margin-bottom: 1.4rem;
+}
+.os {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1rem 2rem;
+  padding: 1.4rem 0;
+  border-top: 2px dashed var(--line);
+}
+.os:first-of-type {
+  border-top: 0;
+}
+.os h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.os h3 span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.os[data-suggested] h3 {
+  color: var(--pop);
+}
+.os-body {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 48rem;
+}
+.os-body p {
+  margin: 0;
+}
+.term {
+  white-space: pre;
+}
+.warn {
+  justify-self: start;
+  padding: 0.5rem 0.8rem;
+  background: var(--acid);
+  color: var(--ink);
+  font-weight: 600;
+}
+.aside {
+  max-width: 62ch;
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 4px solid var(--hot);
+  color: var(--mute);
+}
+.gets {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 62ch;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+.gets li {
+  padding-left: 1.4rem;
+  text-indent: -1.4rem;
+}
+.gets li::before {
+  content: "+";
+  display: inline-block;
+  width: 1.4rem;
+  text-indent: 0;
+  color: var(--hot);
+  font-weight: 900;
+}
+.next {
+  margin: 1.6rem 0 0;
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.9rem 2rem;
+  max-width: 62rem;
+  margin: 0;
+}
+.facts dt {
+  font-weight: 900;
+}
+.facts dd {
+  margin: 0;
+}
+.gap {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 62ch;
+  padding: 1.2rem 0;
+}
+.gap p {
+  margin: 0;
+}
+.install .result-exit code {
+  color: inherit;
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1060px) {
+  .dl-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2rem;
+  }
+}
+@media (max-width: 760px) {
+  .os,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .os {
+    gap: 0.6rem;
+  }
+  .facts dd + dt {
+    margin-top: 0.4rem;
+  }
+  .facts {
+    gap: 0.2rem;
+  }
+}
+@media (max-width: 560px) {
+  .dl-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

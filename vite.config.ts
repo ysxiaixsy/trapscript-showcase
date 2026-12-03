@@ -1,4 +1,4 @@
-// Three static pages, each its own entry.
+// Four static pages, each its own entry.
 //
 // `vite build --mode pages` (npm run build:pages) builds for GitHub Pages, which
 // serves the site from ysxiaixsy.github.io/trapscript-showcase/. If the site gets
@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => ({
         index: resolve(import.meta.dirname, "index.html"),
         play: resolve(import.meta.dirname, "play.html"),
         tour: resolve(import.meta.dirname, "tour.html"),
+        install: resolve(import.meta.dirname, "install.html"),
       },
     },
   },
