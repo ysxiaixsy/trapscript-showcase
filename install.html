@@ -153,32 +153,6 @@ two doubled is 4</pre>
 
     <section class="step" id="known-gaps" aria-labelledby="known-gaps-h">
       <h2 id="known-gaps-h" data-lettering="known-gaps" class="ty-lesson">Known gaps</h2>
-      <p class="lesson-note">Fixing the first three means changing the interpreter's own repository, which is being graded until December 9.</p>
-      <div class="gap">
-        <p><code>trapscript --help</code> still prints its usage as <code>./run</code>, the course's name for the command:</p>
-        <div class="result">
-          <pre class="stdout">Usage:
-  ./run
-  ./run --tokenize
-  ./run --parse
-  ./run &lt;source-file&gt;
-  ./run --tokenize &lt;source-file&gt;
-  ./run --parse &lt;source-file&gt;
-  ./run --eval &lt;source-file&gt;
-  ./run --eval
-  ./run --help</pre>
-        </div>
-      </div>
-      <div class="gap">
-        <p>There is no <code>trapscript --version</code> yet. It stops with <code>Error: Unknown flag: --version</code>, then the same usage, and exits with 65.</p>
-      </div>
-      <div class="gap">
-        <p>A file that starts with a byte-order mark is rejected on line 1. Some Windows editors add one, and Windows PowerShell adds one when piping text. Save the file without it.</p>
-        <div class="result">
-          <pre class="stderr">Error: Unexpected character '&#xFEFF;' on line 1</pre>
-          <p class="result-exit" data-exit="65">exit 65, rejected before running. The quotes hold the byte-order mark itself, which doesn't show.</p>
-        </div>
-      </div>
       <div class="gap">
         <p>The extension colours syntax but doesn't check it as you type yet.</p>
       </div>
