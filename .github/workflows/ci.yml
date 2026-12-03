@@ -82,6 +82,9 @@ jobs:
       - name: Compare the WebAssembly build with the native one
         run: npm run parity
 
+      - name: Check that the site colours code like the VS Code extension
+        run: npm run check:highlight
+
       # the site is served from https://ysxiaixsy.github.io/trapscript-showcase/
       - name: Build the site
         run: npm run build:pages
