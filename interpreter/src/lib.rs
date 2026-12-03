@@ -15,11 +15,13 @@ mod tokenizer;
 mod tokens;
 mod value;
 
-use std::io::BufRead;
+use std::io;
 
 use environment::Environment;
 use parser::Parser;
 use tokenizer::tokenizer;
+
+pub use runtime::Input;
 
 // the parser and evaluator recurse once per level of nesting, and the default main-thread
 // stack is only 1 MB on Windows, so the command line runs the interpreter on a thread with a
@@ -134,13 +136,7 @@ impl Session {
 
     // files and REPL lines share the same scan, parse, and evaluation path. spill reads its
     // lines from input one at a time, as the program asks for them
-    pub fn run(
-        &self,
-        source: &str,
-        mode: Mode,
-        sink: &mut dyn Sink,
-        input: &mut dyn BufRead,
-    ) -> Ending {
+    pub fn run(&self, source: &str, mode: Mode, sink: &mut dyn Sink, input: &mut Input) -> Ending {
         let ending = |exit_code| Ending {
             exit_code,
             receipt: None,
@@ -228,7 +224,8 @@ impl Session {
     // reads the lines of input, and nil once they run out
     pub fn collect(&self, source: &str, input: &str, mode: Mode) -> Outcome {
         let mut written = Collected::default();
-        let ending = self.run(source, mode, &mut written, &mut input.as_bytes());
+        let mut input = Input::new(io::Cursor::new(input.to_owned()));
+        let ending = self.run(source, mode, &mut written, &mut input);
         Outcome {
             stdout: written.stdout,
             stderr: written.stderr,

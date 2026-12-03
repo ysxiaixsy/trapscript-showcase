@@ -5,7 +5,7 @@ use std::{
     process::ExitCode,
     thread,
 };
-use trapscript::{EXIT_BAD_INPUT, EXIT_RUNTIME_ERROR, Mode, STACK_BYTES, Session, Sink};
+use trapscript::{EXIT_BAD_INPUT, EXIT_RUNTIME_ERROR, Input, Mode, STACK_BYTES, Session, Sink};
 
 // The command forms, each shown after the name the interpreter was started under.
 const USAGE_FORMS: [&str; 10] = [
@@ -127,7 +127,7 @@ fn run_cli() -> ExitCode {
         match fs::read_to_string(&path) {
             Ok(source) => {
                 // spill reads standard input a line at a time, as the program asks for it
-                let mut input = io::stdin().lock();
+                let mut input = Input::new(io::stdin().lock());
                 let ending =
                     Session::new(STACK_BYTES).run(&source, mode, &mut Terminal, &mut input);
                 ExitCode::from(ending.exit_code)
@@ -154,6 +154,8 @@ fn usage_error(message: &str) -> ExitCode {
 fn repl(mode: Mode) {
     // One session for the whole REPL: a runtime error ends a line, not its variables.
     let session = Session::new(STACK_BYTES);
+    // The REPL's lines and spill's come from the same standard input, read through one Input.
+    let mut input = Input::new(io::stdin().lock());
     loop {
         print!("> ");
         if let Err(error) = io::stdout().flush() {
@@ -162,12 +164,12 @@ fn repl(mode: Mode) {
         }
 
         let mut line = String::new();
-        match io::stdin().read_line(&mut line) {
+        match input.read_line(&mut line) {
             Ok(0) => break,
             Ok(_) => {
                 // Trim only the line ending; spaces may belong to a string.
                 let line = line.trim_end_matches(['\r', '\n']);
-                session.run(line, mode, &mut Terminal, &mut io::stdin().lock());
+                session.run(line, mode, &mut Terminal, &mut input);
             }
             Err(error) => {
                 eprintln!("Error: Failed to read input: {error}");
