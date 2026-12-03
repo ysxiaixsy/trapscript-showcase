@@ -148,6 +148,11 @@ impl Session {
             gas_tank: None,
         };
 
+        // a byte-order mark at the very start says how the text is encoded, not what it says.
+        // Notepad can save one, and Windows PowerShell adds one when it pipes text in, so it is
+        // skipped here, for the command line and the browser alike, rather than reported as an
+        // unexpected character on line 1
+        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
         let scanned = tokenizer(source);
         if !scanned.errors.is_empty() {
             // token mode also reports the tokens preceding the first scan error
