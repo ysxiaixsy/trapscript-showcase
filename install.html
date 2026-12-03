@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Install: TrapScript</title>
+  <meta name="description" content="Install TrapScript on Windows, macOS or Linux, add the VS Code extension, and run your first program." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="/images/trapscript-logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/install.css" />
+  <script type="module" src="/src/pages/install.ts"></script>
+</head>
+<body>
+  <!-- top:install -->
+  <main id="main" class="install">
+    <header class="install-head">
+      <h1 data-lettering="install" class="ty-page">Install</h1>
+      <p>TrapScript as a <code>trapscript</code> command on your own computer, and an extension for <code>.trap</code> files in VS Code. Download what you need, then follow the three steps below.</p>
+    </header>
+
+    <section class="downloads" aria-labelledby="downloads-h">
+      <h2 id="downloads-h" class="visually-hidden">Downloads</h2>
+      <ul class="dl-list">
+        <li class="dl" data-os="windows">
+          <p class="dl-pick" hidden>For this computer</p>
+          <h3>Windows</h3>
+          <p>An installer. It installs for your user only, with no administrator rights, and puts <code>trapscript</code> on your PATH.</p>
+          <a class="dl-btn" href="https://github.com/ysxiaixsy/trapscript-tools/releases/latest/download/trapscript-setup.exe"><span>Download</span> <code>trapscript-setup.exe</code></a>
+        </li>
+        <li class="dl" data-os="macos">
+          <p class="dl-pick" hidden>For this computer</p>
+          <h3>macOS</h3>
+          <p>The command itself, for Macs with Apple silicon. You move it into place with three lines in a terminal.</p>
+          <a class="dl-btn" href="https://github.com/ysxiaixsy/trapscript-tools/releases/latest/download/trapscript-macos-arm64"><span>Download</span> <code>trapscript-macos-arm64</code></a>
+        </li>
+        <li class="dl" data-os="linux">
+          <p class="dl-pick" hidden>For this computer</p>
+          <h3>Linux</h3>
+          <p>The command itself, for x86-64. You move it into place with two lines in a terminal.</p>
+          <a class="dl-btn" href="https://github.com/ysxiaixsy/trapscript-tools/releases/latest/download/trapscript-linux-x64"><span>Download</span> <code>trapscript-linux-x64</code></a>
+        </li>
+        <li class="dl" data-os="vscode">
+          <h3>VS Code extension</h3>
+          <p>Optional, for any of the three. Colouring, the TrapScript file icon, snippets and a &#9654; Run button for <code>.trap</code> files.</p>
+          <a class="dl-btn" href="https://github.com/ysxiaixsy/trapscript-tools/releases/latest/download/trapscript.vsix"><span>Download</span> <code>trapscript.vsix</code></a>
+        </li>
+      </ul>
+      <p class="dl-more">These are from the latest release. <a href="https://github.com/ysxiaixsy/trapscript-tools/releases">Or pick a version from the releases page.</a></p>
+    </section>
+
+    <section class="step" id="set-it-up" aria-labelledby="set-it-up-h">
+      <div class="lesson-head">
+        <span class="lesson-num" aria-hidden="true">1</span>
+        <h2 id="set-it-up-h" data-lettering="set-it-up" class="ty-lesson">Set it up</h2>
+      </div>
+      <p class="lesson-note">None of the downloads are code-signed, so Windows and macOS each ask you to confirm once.</p>
+
+      <div class="os" data-os="windows">
+        <h3>Windows</h3>
+        <div class="os-body">
+          <p>Run <code>trapscript-setup.exe</code>. It installs <code>trapscript.exe</code> to <code>%LOCALAPPDATA%\Programs\TrapScript\bin</code> and adds that folder to your user PATH.</p>
+          <p class="warn">If SmartScreen says &ldquo;Windows protected your PC&rdquo;, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        </div>
+      </div>
+
+      <div class="os" data-os="macos">
+        <h3>macOS <span>Apple silicon</span></h3>
+        <div class="os-body">
+          <p>In a terminal, in the folder you downloaded to:</p>
+          <pre class="snippet term">chmod +x trapscript-macos-arm64
+mkdir -p ~/.local/bin &amp;&amp; mv trapscript-macos-arm64 ~/.local/bin/trapscript
+xattr -d com.apple.quarantine ~/.local/bin/trapscript</pre>
+          <p class="warn">The last line lets macOS run a download that isn't signed.</p>
+        </div>
+      </div>
+
+      <div class="os" data-os="linux">
+        <h3>Linux <span>x86-64</span></h3>
+        <div class="os-body">
+          <p>In a terminal, in the folder you downloaded to:</p>
+          <pre class="snippet term">chmod +x trapscript-linux-x64
+mkdir -p ~/.local/bin &amp;&amp; mv trapscript-linux-x64 ~/.local/bin/trapscript</pre>
+          <p>On macOS or Linux, if <code>~/.local/bin</code> isn't on your PATH, add this line to your shell profile:</p>
+          <pre class="snippet term">export PATH="$HOME/.local/bin:$PATH"</pre>
+        </div>
+      </div>
+
+      <div class="os">
+        <h3>Check it</h3>
+        <div class="os-body">
+          <p>Open a <strong>new</strong> terminal and start the REPL, then type a line of TrapScript:</p>
+          <pre class="snippet term">trapscript
+&gt; spittin "hello";
+hello</pre>
+          <p>Close the REPL with Ctrl+Z then Enter on Windows, or Ctrl+D on macOS and Linux.</p>
+          <p class="aside">The command is <code>trapscript</code>, not <code>trap</code>, because <code>trap</code> is a reserved word in PowerShell, Windows' default terminal, where <code>trap hello.trap</code> is a syntax error.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="the-extension" aria-labelledby="the-extension-h">
+      <div class="lesson-head">
+        <span class="lesson-num" aria-hidden="true">2</span>
+        <h2 id="the-extension-h" data-lettering="the-extension" class="ty-lesson">The extension</h2>
+      </div>
+      <p class="lesson-note">Optional. In VS Code, open the Extensions view, click <strong>&#8943;</strong> at the top, choose <strong>Install from VSIX&hellip;</strong> and pick <code>trapscript.vsix</code>. Then restart VS Code, so it sees the new <code>trapscript</code> command.</p>
+      <ul class="gets">
+        <li>Syntax colouring for <code>.trap</code> files</li>
+        <li>The TrapScript icon on <code>.trap</code> files</li>
+        <li>Snippets: <code>hold</code>, <code>locked</code>, <code>spittin</code>, <code>ong</code>, <code>ongnah</code>, <code>spin</code>, <code>motion</code>, <code>deal</code></li>
+        <li>A &#9654; Run button in the editor's title bar, which runs the file in a terminal you can type into</li>
+      </ul>
+      <p class="aside">The Run button needs <code>trapscript</code> on your PATH. If it's somewhere else, set <strong>TrapScript: Path</strong> (<code>trapscript.path</code>) to the full path of <code>trapscript.exe</code>.</p>
+    </section>
+
+    <section class="step" id="first-program" aria-labelledby="first-program-h">
+      <div class="lesson-head">
+        <span class="lesson-num" aria-hidden="true">3</span>
+        <h2 id="first-program-h" data-lettering="first-program" class="ty-lesson">First program</h2>
+      </div>
+      <p class="lesson-note">Save this as <code>hello.trap</code>, then run it with the &#9654; button in VS Code, or from a terminal with <code>trapscript hello.trap</code>.</p>
+      <div class="lesson-cols">
+        <pre class="snippet"><code data-trap>hold name = &quot;world&quot;;
+spittin &quot;hello, &quot; + name;
+
+motion double(n) {
+  typeshi n * 2;
+}
+spittin &quot;two doubled is &quot; + sayit(double(2));</code></pre>
+        <div class="lesson-out">
+          <div class="result">
+            <pre class="stdout">hello, world
+two doubled is 4</pre>
+            <p class="result-exit" data-exit="0">exit 0, ran. Recorded from <code>trapscript hello.trap</code> on Windows.</p>
+          </div>
+        </div>
+      </div>
+      <p class="lesson-note"><code>hold</code> makes a variable, <code>spittin</code> prints, <code>motion</code> makes a function, and <code>typeshi</code> returns from it. <code>sayit</code> turns a number into text, because TrapScript never does that for you.</p>
+      <p class="next">Next: <a href="/tour.html">take the tour</a>, read <a href="https://github.com/ysxiaixsy/cmsc-124-rust/blob/main/examples/hustle.trap"><code>examples/hustle.trap</code></a>, or read the whole language in the <a href="https://github.com/ysxiaixsy/cmsc-124-rust#readme">TrapScript README</a>.</p>
+    </section>
+
+    <section class="step" id="uninstall" aria-labelledby="uninstall-h">
+      <h2 id="uninstall-h" data-lettering="uninstall" class="ty-lesson">Uninstall</h2>
+      <dl class="facts">
+        <dt>Windows</dt>
+        <dd>Uninstall TrapScript from Windows' Apps settings. That also takes its folder off your PATH.</dd>
+        <dt>macOS and Linux</dt>
+        <dd>Delete the command: <code>rm ~/.local/bin/trapscript</code></dd>
+        <dt>VS Code</dt>
+        <dd>Uninstall TrapScript from the Extensions view.</dd>
+      </dl>
+    </section>
+
+    <section class="step" id="known-gaps" aria-labelledby="known-gaps-h">
+      <h2 id="known-gaps-h" data-lettering="known-gaps" class="ty-lesson">Known gaps</h2>
+      <p class="lesson-note">Fixing the first three means changing the interpreter's own repository, which is being graded until December 9.</p>
+      <div class="gap">
+        <p><code>trapscript --help</code> still prints its usage as <code>./run</code>, the course's name for the command:</p>
+        <div class="result">
+          <pre class="stdout">Usage:
+  ./run
+  ./run --tokenize
+  ./run --parse
+  ./run &lt;source-file&gt;
+  ./run --tokenize &lt;source-file&gt;
+  ./run --parse &lt;source-file&gt;
+  ./run --eval &lt;source-file&gt;
+  ./run --eval
+  ./run --help</pre>
+        </div>
+      </div>
+      <div class="gap">
+        <p>There is no <code>trapscript --version</code> yet. It stops with <code>Error: Unknown flag: --version</code>, then the same usage, and exits with 65.</p>
+      </div>
+      <div class="gap">
+        <p>A file that starts with a byte-order mark is rejected on line 1. Some Windows editors add one, and Windows PowerShell adds one when piping text. Save the file without it.</p>
+        <div class="result">
+          <pre class="stderr">Error: Unexpected character '&#xFEFF;' on line 1</pre>
+          <p class="result-exit" data-exit="65">exit 65, rejected before running. The quotes hold the byte-order mark itself, which doesn't show.</p>
+        </div>
+      </div>
+      <div class="gap">
+        <p>The extension colours syntax but doesn't check it as you type yet.</p>
+      </div>
+    </section>
+  </main>
+  <!-- foot -->
+</body>
+</html>
