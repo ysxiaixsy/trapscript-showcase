@@ -7,7 +7,7 @@ use std::{
 };
 use trapscript::{EXIT_BAD_INPUT, EXIT_RUNTIME_ERROR, Mode, STACK_BYTES, Session, Sink};
 
-const USAGE: &str = "Usage:\n  ./run\n  ./run --tokenize\n  ./run --parse\n  ./run <source-file>\n  ./run --tokenize <source-file>\n  ./run --parse <source-file>\n  ./run --eval <source-file>\n  ./run --eval\n  ./run --help";
+const USAGE: &str = "Usage:\n  ./run\n  ./run --tokenize\n  ./run --parse\n  ./run <source-file>\n  ./run --tokenize <source-file>\n  ./run --parse <source-file>\n  ./run --eval <source-file>\n  ./run --eval\n  ./run --version\n  ./run --help";
 
 // The terminal: every message is printed the moment it is written.
 struct Terminal;
@@ -52,6 +52,13 @@ fn run_cli() -> ExitCode {
                 return usage_error("--help does not take a source file");
             }
             println!("{USAGE}");
+            return ExitCode::SUCCESS;
+        }
+        Some("--version") => {
+            if args.next().is_some() {
+                return usage_error("--version does not take a source file");
+            }
+            println!("TrapScript {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
         Some("--tokenize") => (Mode::Tokens, args.next()),
