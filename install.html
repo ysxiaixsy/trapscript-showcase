@@ -58,7 +58,7 @@
       <div class="os" data-os="windows">
         <h3>Windows</h3>
         <div class="os-body">
-          <p>Run <code>trapscript-setup.exe</code>. It installs <code>trapscript.exe</code> to <code>%LOCALAPPDATA%\Programs\TrapScript\bin</code> and adds that folder to your user PATH.</p>
+          <p>Run <code>trapscript-setup.exe</code>. It installs <code>trapscript.exe</code> to <code>%LOCALAPPDATA%\Programs\TrapScript\bin</code> and adds that folder to your user PATH. The same installer is on the releases page with its version in the name, as <code>trapscript-&lt;version&gt;-setup.exe</code>.</p>
           <p class="warn">If SmartScreen says &ldquo;Windows protected your PC&rdquo;, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
         </div>
       </div>
@@ -88,7 +88,11 @@ mkdir -p ~/.local/bin &amp;&amp; mv trapscript-linux-x64 ~/.local/bin/trapscript
       <div class="os">
         <h3>Check it</h3>
         <div class="os-body">
-          <p>Open a <strong>new</strong> terminal and start the REPL, then type a line of TrapScript:</p>
+          <p>Open a <strong>new</strong> terminal and check it's there:</p>
+          <pre class="snippet term">trapscript --version
+TrapScript 0.1.0</pre>
+          <p class="aside">That's the language's version, from the interpreter. A release of the tools can repackage the same version of the language, so its number (v0.1.1, &hellip;) can be ahead of it.</p>
+          <p>Then start the REPL and type a line of TrapScript:</p>
           <pre class="snippet term">trapscript
 &gt; spittin "hello";
 hello</pre>
@@ -153,32 +157,6 @@ two doubled is 4</pre>
 
     <section class="step" id="known-gaps" aria-labelledby="known-gaps-h">
       <h2 id="known-gaps-h" data-lettering="known-gaps" class="ty-lesson">Known gaps</h2>
-      <p class="lesson-note">Fixing the first three means changing the interpreter's own repository, which is being graded until December 9.</p>
-      <div class="gap">
-        <p><code>trapscript --help</code> still prints its usage as <code>./run</code>, the course's name for the command:</p>
-        <div class="result">
-          <pre class="stdout">Usage:
-  ./run
-  ./run --tokenize
-  ./run --parse
-  ./run &lt;source-file&gt;
-  ./run --tokenize &lt;source-file&gt;
-  ./run --parse &lt;source-file&gt;
-  ./run --eval &lt;source-file&gt;
-  ./run --eval
-  ./run --help</pre>
-        </div>
-      </div>
-      <div class="gap">
-        <p>There is no <code>trapscript --version</code> yet. It stops with <code>Error: Unknown flag: --version</code>, then the same usage, and exits with 65.</p>
-      </div>
-      <div class="gap">
-        <p>A file that starts with a byte-order mark is rejected on line 1. Some Windows editors add one, and Windows PowerShell adds one when piping text. Save the file without it.</p>
-        <div class="result">
-          <pre class="stderr">Error: Unexpected character '&#xFEFF;' on line 1</pre>
-          <p class="result-exit" data-exit="65">exit 65, rejected before running. The quotes hold the byte-order mark itself, which doesn't show.</p>
-        </div>
-      </div>
       <div class="gap">
         <p>The extension colours syntax but doesn't check it as you type yet.</p>
       </div>

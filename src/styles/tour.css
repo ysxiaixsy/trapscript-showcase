@@ -260,12 +260,16 @@
 /* ---------- the way out ---------- */
 
 .tour-end {
-  margin: 2rem 0 5rem;
+  margin: 2rem 0 0;
   padding: 1.6rem 2.4rem;
   transform: rotate(-1deg);
 }
 .tour-end:hover {
   transform: rotate(-1deg) translate(-3px, -3px);
+}
+.tour-more {
+  margin: 1.8rem 0 5rem;
+  font-weight: 700;
 }
 .tour-end-small {
   font-weight: 700;
