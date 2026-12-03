@@ -13,7 +13,7 @@ import {
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, StreamLanguage, bracketMatching, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
-import { wordKind } from "../lang/words";
+import { scanToken, type TokenKind } from "../lang/words.ts";
 import type { ProgramEditor } from "./program-editor";
 
 interface ScanState {
@@ -21,45 +21,32 @@ interface ScanState {
   inString: boolean;
 }
 
-const trapscript = StreamLanguage.define<ScanState>({
+const STYLE: Record<TokenKind, string | null> = {
+  keyword: "keyword",
+  literal: "atom",
+  native: "builtin",
+  string: "string",
+  number: "number",
+  comment: "comment",
+  plain: null,
+};
+
+/** The editor's highlighter: the shared scanner, one token per call. */
+export const trapscript = StreamLanguage.define<ScanState>({
   name: "trapscript",
   startState: () => ({ inString: false }),
+  copyState: (state) => ({ ...state }),
   token(stream, state) {
-    if (state.inString) {
-      if (stream.skipTo('"')) {
-        stream.next();
-        state.inString = false;
-      } else {
-        stream.skipToEnd();
-      }
-      return "string";
-    }
-    if (stream.eatSpace()) return null;
-    if (stream.match("//")) {
-      stream.skipToEnd();
-      return "comment";
-    }
-    if (stream.eat('"')) {
-      if (stream.skipTo('"')) stream.next();
-      else {
-        stream.skipToEnd();
-        state.inString = true;
-      }
-      return "string";
-    }
-    if (stream.match(/^\d+(\.\d*)?/)) return "number";
-    if (stream.match(/^[\p{L}_][\p{L}\p{N}_]*/u)) {
-      const kind = wordKind(stream.current());
-      return kind === "keyword" ? "keyword" : kind === "literal" ? "atom" : kind === "native" ? "builtin" : null;
-    }
-    stream.next();
-    return null;
+    const t = scanToken(stream.string, stream.pos, state.inString);
+    stream.pos = t.end;
+    state.inString = t.inString;
+    return STYLE[t.kind];
   },
   languageData: { commentTokens: { line: "//" } },
 });
 
 // the same classes the tour's static snippets use
-const colours = HighlightStyle.define([
+export const colours = HighlightStyle.define([
   { tag: tags.keyword, class: "tk-keyword" },
   { tag: tags.atom, class: "tk-literal" },
   { tag: tags.standard(tags.variableName), class: "tk-native" },
