@@ -7,7 +7,7 @@ motion dive() {
 }
 deal {
   dive();
-} nah {
+} we out {
   spittin "too deep, run back"; // expect: too deep, run back
 }
 spittin depth; // expect: 0

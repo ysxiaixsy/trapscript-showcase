@@ -1,4 +1,4 @@
-// with no nah, a failed deal is still put back, and then the error carries on
+// with no we out, a failed deal is still put back, and then the error carries on
 hold w = 1;
 deal {
   w = 2;

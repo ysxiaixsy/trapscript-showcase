@@ -323,15 +323,17 @@ impl Parser {
         Ok(condition)
     }
 
-    // dealStatement -> "deal" block ( "nah" block )?
+    // dealStatement -> "deal" block ( "we" "out" block )?
     // both parts must be blocks: a deal is about a group of changes, and braces make plain
     // where the group starts and ends
     fn deal_statement(&mut self) -> Result<Stmt, ParseError> {
         let keyword = self.previous().clone();
         self.consume(Tokentypes::LeftBrace, "Expect '{' after deal.")?;
         let body = self.block_statements()?;
-        let fallback = if self.match_types(&[Tokentypes::Nah]) {
-            self.consume(Tokentypes::LeftBrace, "Expect '{' after nah.")?;
+        let fallback = if self.we_out_follows() {
+            self.advance();
+            self.advance();
+            self.consume(Tokentypes::LeftBrace, "Expect '{' after we out.")?;
             Some(self.block_statements()?)
         } else {
             None
@@ -631,6 +633,18 @@ impl Parser {
     // the token just consumed
     fn previous(&self) -> &Token {
         &self.tokens[self.current - 1]
+    }
+
+    // whether the next two tokens are the words `we out`, a deal's fallback. they are plain
+    // names rather than keywords, so `we` and `out` stay free to use anywhere else; two names
+    // in a row can't start a statement, so after a deal's block they can only mean this
+    fn we_out_follows(&self) -> bool {
+        let word = |offset: usize, text: &str| {
+            self.tokens.get(self.current + offset).is_some_and(|token| {
+                token.token_type == Tokentypes::Identifier && token.lexeme == text
+            })
+        };
+        word(0, "we") && word(1, "out")
     }
 
     fn is_at_end(&self) -> bool {

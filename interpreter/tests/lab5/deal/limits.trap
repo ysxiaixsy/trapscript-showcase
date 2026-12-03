@@ -2,7 +2,7 @@
 deal {
   spittin "said"; // expect: said
   1 / 0;
-} nah {
+} we out {
   spittin "and it stays said"; // expect: and it stays said
 }
 // a failure anywhere under the deal counts, including inside a motion it called
@@ -13,7 +13,7 @@ motion spoil() {
 }
 deal {
   spoil();
-} nah {}
+} we out {}
 spittin total; // expect: 5
 // a typeshi or pause inside a deal is a success, and passes up like anywhere else
 motion first_big(limit) {

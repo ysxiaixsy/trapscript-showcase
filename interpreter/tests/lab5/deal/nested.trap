@@ -5,7 +5,7 @@ deal {
   deal {
     x = 3;
     1 / 0;
-  } nah {
+  } we out {
     spittin x; // expect: 2
   }
   x = x + 10;
@@ -18,5 +18,5 @@ deal {
     x = 60;
   }
   1 / 0;
-} nah {}
+} we out {}
 spittin x; // expect: 12
