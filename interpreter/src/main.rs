@@ -5,9 +5,59 @@ use std::{
     process::ExitCode,
     thread,
 };
-use trapscript::{EXIT_BAD_INPUT, EXIT_RUNTIME_ERROR, Mode, STACK_BYTES, Session, Sink};
+use trapscript::{EXIT_BAD_INPUT, EXIT_RUNTIME_ERROR, Input, Mode, STACK_BYTES, Session, Sink};
 
-const USAGE: &str = "Usage:\n  ./run\n  ./run --tokenize\n  ./run --parse\n  ./run <source-file>\n  ./run --tokenize <source-file>\n  ./run --parse <source-file>\n  ./run --eval <source-file>\n  ./run --eval\n  ./run --help";
+// The command forms, each shown after the name the interpreter was started under.
+const USAGE_FORMS: [&str; 10] = [
+    "",
+    " --tokenize",
+    " --parse",
+    " <source-file>",
+    " --tokenize <source-file>",
+    " --parse <source-file>",
+    " --eval <source-file>",
+    " --eval",
+    " --version",
+    " --help",
+];
+
+// Usage names the command the way it was typed. The run script says it was used by setting
+// TRAPSCRIPT_COMMAND to ./run. Started any other way, the name is the binary's own file name,
+// such as trapscript once installed, or cmsc-124-rust after cargo install. Windows runs a
+// program without its .exe being typed, so there a trailing .exe, in any case, is left off.
+fn command_name() -> String {
+    if let Ok(name) = env::var("TRAPSCRIPT_COMMAND")
+        && !name.is_empty()
+    {
+        return name;
+    }
+    let started_as = env::args_os().next();
+    let Some(file_name) = started_as
+        .as_deref()
+        .map(Path::new)
+        .and_then(Path::file_name)
+    else {
+        return env!("CARGO_PKG_NAME").to_string();
+    };
+    let mut name = file_name.to_string_lossy().into_owned();
+    if cfg!(windows) && name.len() > 4 {
+        let extension_at = name.len() - 4;
+        if name.is_char_boundary(extension_at) && name[extension_at..].eq_ignore_ascii_case(".exe")
+        {
+            name.truncate(extension_at);
+        }
+    }
+    name
+}
+
+fn usage() -> String {
+    let name = command_name();
+    let mut text = String::from("Usage:");
+    for form in USAGE_FORMS {
+        text.push_str(&format!("\n  {name}{form}"));
+    }
+    text
+}
 
 // The terminal: every message is printed the moment it is written.
 struct Terminal;
@@ -51,7 +101,14 @@ fn run_cli() -> ExitCode {
             if args.next().is_some() {
                 return usage_error("--help does not take a source file");
             }
-            println!("{USAGE}");
+            println!("{}", usage());
+            return ExitCode::SUCCESS;
+        }
+        Some("--version") => {
+            if args.next().is_some() {
+                return usage_error("--version does not take a source file");
+            }
+            println!("TrapScript {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
         Some("--tokenize") => (Mode::Tokens, args.next()),
@@ -70,7 +127,7 @@ fn run_cli() -> ExitCode {
         match fs::read_to_string(&path) {
             Ok(source) => {
                 // spill reads standard input a line at a time, as the program asks for it
-                let mut input = io::stdin().lock();
+                let mut input = Input::new(io::stdin().lock());
                 let ending =
                     Session::new(STACK_BYTES).run(&source, mode, &mut Terminal, &mut input);
                 ExitCode::from(ending.exit_code)
@@ -90,13 +147,15 @@ fn run_cli() -> ExitCode {
 }
 
 fn usage_error(message: &str) -> ExitCode {
-    eprintln!("Error: {message}\n{USAGE}");
+    eprintln!("Error: {message}\n{}", usage());
     ExitCode::from(EXIT_BAD_INPUT)
 }
 
 fn repl(mode: Mode) {
     // One session for the whole REPL: a runtime error ends a line, not its variables.
     let session = Session::new(STACK_BYTES);
+    // The REPL's lines and spill's come from the same standard input, read through one Input.
+    let mut input = Input::new(io::stdin().lock());
     loop {
         print!("> ");
         if let Err(error) = io::stdout().flush() {
@@ -105,12 +164,12 @@ fn repl(mode: Mode) {
         }
 
         let mut line = String::new();
-        match io::stdin().read_line(&mut line) {
+        match input.read_line(&mut line) {
             Ok(0) => break,
             Ok(_) => {
                 // Trim only the line ending; spaces may belong to a string.
                 let line = line.trim_end_matches(['\r', '\n']);
-                session.run(line, mode, &mut Terminal, &mut io::stdin().lock());
+                session.run(line, mode, &mut Terminal, &mut input);
             }
             Err(error) => {
                 eprintln!("Error: Failed to read input: {error}");

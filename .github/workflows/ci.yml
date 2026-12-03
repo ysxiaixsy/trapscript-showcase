@@ -67,6 +67,18 @@ jobs:
           chmod +x build.sh run
           ./build.sh
 
+      # what the lab tests can't reach: the harness passes no flags but a mode and gives a test
+      # no standard input
+      - name: Check --version, the name --help uses, and a byte-order mark piped to spill
+        working-directory: interpreter
+        run: |
+          test "$(./run --version)" = "TrapScript $(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)"
+          ./run --help | grep -qx '  ./run --version'
+          cp target/release/cmsc-124-rust "$RUNNER_TEMP/trapscript"
+          "$RUNNER_TEMP/trapscript" --help | grep -qx '  trapscript --version'
+          echo 'spittin "[" + spill() + "]";' > "$RUNNER_TEMP/spill.trap"
+          test "$(printf '\xef\xbb\xbfabc\n' | ./run "$RUNNER_TEMP/spill.trap")" = "[abc]"
+
       - name: Run the lab tests
         working-directory: interpreter
         run: |

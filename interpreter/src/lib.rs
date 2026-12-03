@@ -15,11 +15,13 @@ mod tokenizer;
 mod tokens;
 mod value;
 
-use std::io::BufRead;
+use std::io;
 
 use environment::Environment;
 use parser::Parser;
 use tokenizer::tokenizer;
+
+pub use runtime::Input;
 
 // the parser and evaluator recurse once per level of nesting, and the default main-thread
 // stack is only 1 MB on Windows, so the command line runs the interpreter on a thread with a
@@ -134,13 +136,7 @@ impl Session {
 
     // files and REPL lines share the same scan, parse, and evaluation path. spill reads its
     // lines from input one at a time, as the program asks for them
-    pub fn run(
-        &self,
-        source: &str,
-        mode: Mode,
-        sink: &mut dyn Sink,
-        input: &mut dyn BufRead,
-    ) -> Ending {
+    pub fn run(&self, source: &str, mode: Mode, sink: &mut dyn Sink, input: &mut Input) -> Ending {
         let ending = |exit_code| Ending {
             exit_code,
             receipt: None,
@@ -148,6 +144,11 @@ impl Session {
             gas_tank: None,
         };
 
+        // a byte-order mark at the very start says how the text is encoded, not what it says.
+        // Notepad can save one, and Windows PowerShell adds one when it pipes text in, so it is
+        // skipped here, for the command line and the browser alike, rather than reported as an
+        // unexpected character on line 1
+        let source = source.strip_prefix('\u{feff}').unwrap_or(source);
         let scanned = tokenizer(source);
         if !scanned.errors.is_empty() {
             // token mode also reports the tokens preceding the first scan error
@@ -223,7 +224,8 @@ impl Session {
     // reads the lines of input, and nil once they run out
     pub fn collect(&self, source: &str, input: &str, mode: Mode) -> Outcome {
         let mut written = Collected::default();
-        let ending = self.run(source, mode, &mut written, &mut input.as_bytes());
+        let mut input = Input::new(io::Cursor::new(input.to_owned()));
+        let ending = self.run(source, mode, &mut written, &mut input);
         Outcome {
             stdout: written.stdout,
             stderr: written.stderr,

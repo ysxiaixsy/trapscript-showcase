@@ -1,11 +1,10 @@
-use std::io::BufRead;
 use std::rc::Rc;
 
 use crate::ast::{Expr, Literal, Program, Stmt};
 use crate::environment::{Environment, Snapshot};
 use crate::error::{Failed, RuntimeError, Stop};
 use crate::gas::Gas;
-use crate::runtime::Runtime;
+use crate::runtime::{Input, Runtime};
 use crate::tokens::{Token, Tokentypes};
 use crate::value::{Function, Value};
 
@@ -39,7 +38,7 @@ pub fn evaluate(
     program: &Program,
     environment: &Environment,
     output: Output,
-    input: &mut dyn BufRead,
+    input: &mut Input,
     call_stack_bytes: usize,
     mut emit: impl FnMut(Value),
 ) -> (Result<(), RuntimeError>, Gas) {
