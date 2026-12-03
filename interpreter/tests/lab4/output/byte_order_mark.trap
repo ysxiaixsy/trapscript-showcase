@@ -1,0 +1,3 @@
+﻿// this file starts with a byte-order mark, which some Windows editors save. it is skipped,
+// so the program runs as if it were not there
+spittin "the mark was skipped"; // expect: the mark was skipped
