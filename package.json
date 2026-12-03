@@ -11,7 +11,8 @@
     "type": "node tools/outline-type.mjs",
     "wasm": "wasm-pack build web-wasm --release --target web --out-dir pkg",
     "parity": "npm run wasm && cargo build --release --manifest-path interpreter/Cargo.toml && node tools/parity.mjs",
-    "record": "node tools/record-outputs.mjs"
+    "record": "node tools/record-outputs.mjs",
+    "check:highlight": "node tools/highlight-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
