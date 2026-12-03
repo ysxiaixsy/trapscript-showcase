@@ -107,6 +107,7 @@ function chrome(html: string): string {
     ["index", "/", "Home"],
     ["play", "/play.html", "Playground"],
     ["tour", "/tour.html", "Tour"],
+    ["install", "/install.html", "Install"],
   ];
   return html
     .replace(/<!--\s*top:(\w+)\s*-->/, (_all, page: string) => {
@@ -130,6 +131,7 @@ function chrome(html: string): string {
       <li><a href="${REPO}#known-limitations">Known limitations</a></li>
       <li><a href="/play.html">Playground</a></li>
       <li><a href="/tour.html">Tour</a></li>
+      <li><a href="/install.html">Install</a></li>
     </ul>
   </footer>`,
     );
