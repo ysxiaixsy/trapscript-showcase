@@ -71,6 +71,13 @@
   --ty-c: var(--ink);
   --ty-pos: center;
 }
+.hero-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+  margin: 0;
+}
 .link-quiet {
   color: var(--mute);
   font-weight: 600;
